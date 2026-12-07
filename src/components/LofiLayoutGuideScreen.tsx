@@ -6,7 +6,8 @@ import {
   X,
   ExternalLink,
   Columns,
-  Square
+  Square,
+  AlertTriangle
 } from 'lucide-react';
 
 interface LofiLayoutGuideScreenProps {
@@ -316,7 +317,7 @@ export default function LofiLayoutGuideScreen({
   const HUMAS_MENU = ['Dashboard', 'Validasi', 'Data Client', 'Sponsor', 'Info Talent'];
   const SDM_MENU = ['Dashboard', 'Manaj. User', 'Status Talent', 'Plotting', 'Val. Laporan'];
   const TALENT_MENU = ['Dashboard', 'Penugasan', 'Riwayat', 'Profil'];
-  const BENDAHARA_MENU = ['Dashboard', 'Pembayaran'];
+  const BENDAHARA_MENU = ['Dashboard', 'Pembayaran', 'Riwayat Bayar'];
 
   const items: LofiItem[] = [
     // ========================================================================
@@ -406,6 +407,99 @@ export default function LofiLayoutGuideScreen({
             <BtnBox label="SIMPAN" solid className="w-24 h-7" showLabel={lbl} />
           </div>
         </div>
+      )
+    },
+    {
+      id: 'lofi-404-denied',
+      code: 'G-04',
+      category: 'AUTH',
+      categoryLabel: 'Global & Autentikasi',
+      title: 'Lo-Fi Halaman 404 / Akses Ditolak',
+      layoutType: 'Global • Layout Tengah',
+      description: 'Kotak di tengah layar dengan ikon warning sederhana, 1 garis tebal di bawahnya (Teks: "Akses Ditolak"), dan 1 tombol persegi panjang (Tombol: "Kembali ke Dashboard").',
+      hiFiScreenId: 'GUEST_HOME',
+      render: (lbl) => (
+        <div className="border-2 border-black bg-neutral-50 min-h-[210px] p-4 flex items-center justify-center">
+          <div className="w-full max-w-[240px] border-2 border-black bg-white p-5 flex flex-col items-center text-center gap-3 shadow-[4px_4px_0px_0px_#000]">
+            <div className="w-12 h-12 border-2 border-black flex items-center justify-center bg-neutral-100">
+              <AlertTriangle className="w-6 h-6 text-black" />
+            </div>
+            <div className="w-full space-y-1.5">
+              <div className="h-3.5 w-4/5 mx-auto bg-black flex items-center justify-center">
+                {lbl && (
+                  <span className="font-mono text-[7.5px] font-black uppercase text-white tracking-wider">
+                    404 / AKSES DITOLAK
+                  </span>
+                )}
+              </div>
+              <LineBar width="w-full" showLabel={false} />
+            </div>
+            <BtnBox label="KEMBALI KE DASHBOARD" solid className="w-full h-7 text-[8px]" showLabel={lbl} />
+          </div>
+        </div>
+      )
+    },
+    {
+      id: 'lofi-notifications',
+      code: 'G-05',
+      category: 'AUTH',
+      categoryLabel: 'Global & Autentikasi',
+      title: 'Lo-Fi Pusat Notifikasi',
+      layoutType: 'Auth • Drawer Kiri',
+      description: 'Daftar notifikasi sistem (pengajuan masuk, validasi laporan, status bayar) dengan tombol "Tandai Semua Dibaca" di kanan atas.',
+      hiFiScreenId: 'NOTIFICATIONS',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="Notifikasi"
+          menuItems={['Dashboard', 'Profil', 'Notifikasi']}
+          activeMenu="Notifikasi"
+          showLabels={lbl}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <LineBar thick width="w-2/5" showLabel={false} />
+            <BtnBox label="TANDAI DIBACA" className="h-6 text-[7px]" showLabel={lbl} />
+          </div>
+          <div className="border-2 border-black divide-y divide-black">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className={`p-2 flex items-center justify-between gap-2 ${i < 2 ? 'bg-neutral-100' : 'bg-white'}`}>
+                <div className="flex items-center gap-2 flex-1 min-w-0">
+                  <span className={`w-2 h-2 border border-black shrink-0 ${i < 2 ? 'bg-black' : 'bg-white'}`} />
+                  <div className="flex-1 space-y-1">
+                    <div className="h-1.5 bg-black w-4/5" />
+                    <div className="h-1 bg-neutral-400 w-2/5" />
+                  </div>
+                </div>
+                {lbl && <span className="font-mono text-[6.5px] border border-black px-1">{i < 2 ? 'BARU' : 'DIBACA'}</span>}
+              </div>
+            ))}
+          </div>
+        </RightDrawerFrame>
+      )
+    },
+    {
+      id: 'lofi-confirm-modal',
+      code: 'G-06M',
+      category: 'AUTH',
+      categoryLabel: 'Global & Autentikasi',
+      title: 'Lo-Fi Modal Konfirmasi (Hapus / Logout)',
+      layoutType: 'Modal Tengah • Pengganti Alert JS',
+      isModal: true,
+      description: 'Kotak modal di tengah layar untuk konfirmasi hapus data atau logout tanpa alert bawaan browser: ikon peringatan, 2 baris pesan, dan 2 tombol (Batal & Ya, Lanjutkan).',
+      render: (lbl) => (
+        <ModalOverlayFrame modalTitle="KONFIRMASI AKSI" showLabels={lbl}>
+          <div className="flex flex-col items-center text-center gap-2 py-1">
+            <div className="w-9 h-9 border-2 border-black flex items-center justify-center bg-neutral-100">
+              <AlertTriangle className="w-4 h-4 text-black" />
+            </div>
+            <LineBar label="Judul Konfirmasi" width="w-3/4" thick showLabel={lbl} />
+            <LineBar width="w-full" showLabel={false} />
+            <LineBar width="w-5/6" showLabel={false} />
+          </div>
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <BtnBox label="BATAL" className="h-7" showLabel={lbl} />
+            <BtnBox label="YA, KONFIRMASI" solid className="h-7 text-[7.5px]" showLabel={lbl} />
+          </div>
+        </ModalOverlayFrame>
       )
     },
 
@@ -504,6 +598,39 @@ export default function LofiLayoutGuideScreen({
             </div>
             {/* Kanan: 1 kotak besar Info Sekretariat */}
             <CrossBox label="INFO SEKRETARIAT (ALAMAT, TELP, EMAIL)" className="h-full min-h-[155px]" showLabel={lbl} />
+          </div>
+        </PublicFrame>
+      )
+    },
+    {
+      id: 'lofi-guest-talent-detail',
+      code: '1A-04',
+      category: 'GUEST',
+      categoryLabel: '1A. Guest / Publik',
+      title: 'Lo-Fi Detail Profil Talent (Publik)',
+      layoutType: 'No Auth • Navbar Atas',
+      description: 'Tombol kembali di kiri atas, kotak foto besar di kiri, biodata & prestasi talent di kanan, serta 3 kotak galeri portofolio sejajar di bawah.',
+      hiFiScreenId: 'GUEST_TALENTS',
+      render: (lbl) => (
+        <PublicFrame activeNav="Talent" showLabels={lbl}>
+          <div className="w-20">
+            <BtnBox label="← KEMBALI" className="h-5 text-[7px]" showLabel={lbl} />
+          </div>
+          <div className="grid grid-cols-12 gap-2.5 items-start">
+            <div className="col-span-4">
+              <CrossBox label="FOTO TALENT" className="h-24 w-full" showLabel={lbl} />
+            </div>
+            <div className="col-span-8 space-y-1.5">
+              <LineBar label="Nama & Gelar" thick showLabel={lbl} />
+              <LineBar label="Angkatan & Spesialisasi" showLabel={lbl} />
+              <LineBar label="Bio Singkat" showLabel={lbl} />
+              <LineBar width="w-4/5" showLabel={false} />
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-2 pt-1">
+            <CrossBox label="KARYA 1" className="h-12" showLabel={lbl} />
+            <CrossBox label="KARYA 2" className="h-12" showLabel={lbl} />
+            <CrossBox label="KARYA 3" className="h-12" showLabel={lbl} />
           </div>
         </PublicFrame>
       )
@@ -852,6 +979,68 @@ export default function LofiLayoutGuideScreen({
         </RightDrawerFrame>
       )
     },
+    {
+      id: 'lofi-humas-modal-sponsor',
+      code: '2-04M',
+      category: 'HUMAS',
+      categoryLabel: '2. Humas',
+      title: 'Lo-Fi Modal Tambah Sponsor',
+      layoutType: 'Modal Tengah • Form Input',
+      isModal: true,
+      description: 'Modal form input yang muncul saat tombol "Tambah Sponsor" diklik: 3 kotak input (Nama Perusahaan, Kontak, Jenis Sponsorship) + 2 tombol (Batal & Simpan).',
+      hiFiScreenId: 'HUMAS_SPONSORS',
+      render: (lbl) => (
+        <ModalOverlayFrame modalTitle="TAMBAH / EDIT SPONSOR" showLabels={lbl}>
+          <div className="space-y-1.5">
+            <InputBox label="1. Nama Perusahaan" showLabel={lbl} />
+            <InputBox label="2. Kontak / PIC & Telp" showLabel={lbl} />
+            <InputBox label="3. Jenis Sponsorship" showLabel={lbl} />
+            <InputBox label="4. Nominal / Keterangan" showLabel={lbl} />
+          </div>
+          <div className="flex justify-end gap-2 pt-1">
+            <BtnBox label="BATAL" className="w-16" showLabel={lbl} />
+            <BtnBox label="SIMPAN" solid className="w-20" showLabel={lbl} />
+          </div>
+        </ModalOverlayFrame>
+      )
+    },
+    {
+      id: 'lofi-modal-detail-talent',
+      code: '2-05M',
+      category: 'HUMAS',
+      categoryLabel: '2. Humas & SDM',
+      title: 'Lo-Fi Modal Detail Talent (Humas & SDM)',
+      layoutType: 'Modal Tengah • Overlay',
+      isModal: true,
+      description: 'Kotak persegi di tengah layar. Isi: 1 kotak persegi besar (Foto Profil), 4 baris garis panjang (Bio/Keahlian), dan 3 kotak kecil sejajar (File Portofolio).',
+      hiFiScreenId: 'HUMAS_TALENT_INFO',
+      render: (lbl) => (
+        <ModalOverlayFrame modalTitle="DETAIL PROFIL TALENT" showLabels={lbl}>
+          {/* 1 kotak persegi besar (Foto Profil) */}
+          <CrossBox label="FOTO PROFIL TALENT" className="h-20 w-24 mx-auto" showLabel={lbl} />
+          {/* 4 baris garis panjang (Bio/Keahlian) */}
+          <div className="space-y-1.5 pt-1">
+            <LineBar label="1. Nama & Angkatan" thick showLabel={lbl} />
+            <LineBar label="2. Bio Singkat" showLabel={lbl} />
+            <LineBar label="3. Keahlian / Spesialisasi" showLabel={lbl} />
+            <LineBar label="4. Rating & Statistik Tugas" showLabel={lbl} />
+          </div>
+          {/* 3 kotak kecil sejajar (File Portofolio) */}
+          <div className="space-y-1 pt-1">
+            {lbl && (
+              <span className="font-mono text-[7px] font-bold uppercase text-neutral-600 block">
+                FILE PORTOFOLIO
+              </span>
+            )}
+            <div className="grid grid-cols-3 gap-1.5">
+              <CrossBox label="FOTO" className="h-11" showLabel={lbl} />
+              <CrossBox label="VIDEO" className="h-11" showLabel={lbl} />
+              <CrossBox label="SERTIF." className="h-11" showLabel={lbl} />
+            </div>
+          </div>
+        </ModalOverlayFrame>
+      )
+    },
 
     // ========================================================================
     // 3. HALAMAN SISI SDM / DIKLAT (DRAWER KIRI)
@@ -932,6 +1121,34 @@ export default function LofiLayoutGuideScreen({
             ))}
           </div>
         </RightDrawerFrame>
+      )
+    },
+    {
+      id: 'lofi-sdm-modal-user',
+      code: '3-02M',
+      category: 'SDM',
+      categoryLabel: '3. SDM / Diklat',
+      title: 'Lo-Fi Modal Tambah User',
+      layoutType: 'Modal Tengah • Form Input',
+      isModal: true,
+      description: 'Modal form input saat tombol "Tambah User" diklik: input Nama, Username, Email, dropdown Role (Humas/SDM/Talent/Bendahara/External), Status, dan tombol Simpan.',
+      hiFiScreenId: 'SDM_USER_MANAGEMENT',
+      render: (lbl) => (
+        <ModalOverlayFrame modalTitle="TAMBAH / EDIT USER" showLabels={lbl}>
+          <div className="space-y-1.5">
+            <InputBox label="1. Nama Lengkap" showLabel={lbl} />
+            <InputBox label="2. Username" showLabel={lbl} />
+            <InputBox label="3. Email" showLabel={lbl} />
+            <div className="grid grid-cols-2 gap-1.5">
+              <InputBox label="Role ▼" showLabel={lbl} />
+              <InputBox label="Status ▼" showLabel={lbl} />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 pt-1">
+            <BtnBox label="BATAL" className="w-16" showLabel={lbl} />
+            <BtnBox label="SIMPAN" solid className="w-20" showLabel={lbl} />
+          </div>
+        </ModalOverlayFrame>
       )
     },
     {
@@ -1405,6 +1622,48 @@ export default function LofiLayoutGuideScreen({
           <DashedUploadBox label="UPLOAD BUKTI TRANSFER" className="h-16" showLabel={lbl} />
           <BtnBox label="VERIFIKASI" solid className="w-full h-7" showLabel={lbl} />
         </ModalOverlayFrame>
+      )
+    },
+    {
+      id: 'lofi-bendahara-history',
+      code: '5-03',
+      category: 'BENDAHARA',
+      categoryLabel: '5. Bendahara',
+      title: 'Lo-Fi Riwayat Pembayaran',
+      layoutType: 'Auth • Drawer Kiri',
+      description: 'Kotak Drawer di kiri (mengikuti Hi-Fi). Area konten: Tabel bergaris dengan kolom (Nama Talent, Tanggal, Nominal, Status Lunas).',
+      hiFiScreenId: 'BENDAHARA_PAYMENT_LIST',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="Bendahara"
+          menuItems={BENDAHARA_MENU}
+          activeMenu="Riwayat Bayar"
+          showLabels={lbl}
+        >
+          <LineBar label="Riwayat Pembayaran Honor (Lunas)" thick width="w-3/5" showLabel={lbl} />
+          <div className="border-2 border-black">
+            <div className="grid grid-cols-12 border-b-2 border-black bg-neutral-200 font-mono text-[7px] font-bold">
+              <div className="col-span-4 p-1 border-r border-black">{lbl ? 'Nama Talent' : 'C1'}</div>
+              <div className="col-span-3 p-1 border-r border-black text-center">{lbl ? 'Tanggal' : 'C2'}</div>
+              <div className="col-span-3 p-1 border-r border-black text-right">{lbl ? 'Nominal' : 'C3'}</div>
+              <div className="col-span-2 p-1 text-center">{lbl ? 'Status' : 'C4'}</div>
+            </div>
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="grid grid-cols-12 border-b last:border-b-0 border-black h-5 items-center font-mono text-[6.5px]">
+                <div className="col-span-4 border-r border-black h-full" />
+                <div className="col-span-3 border-r border-black h-full" />
+                <div className="col-span-3 border-r border-black h-full px-1 flex items-center justify-end text-neutral-500">
+                  {lbl ? 'Rp —' : ''}
+                </div>
+                <div className="col-span-2 flex items-center justify-center px-0.5">
+                  <span className="border border-black bg-black text-white px-1 text-[5.5px] font-bold">
+                    {lbl ? 'LUNAS' : '✓'}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </RightDrawerFrame>
       )
     }
   ];
