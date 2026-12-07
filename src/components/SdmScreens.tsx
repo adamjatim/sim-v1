@@ -308,6 +308,7 @@ export function SdmUserManagement({ users, onAddUser, onUpdateUser, onDeleteUser
             <option value="SDM">SDM</option>
             <option value="Humas">Humas</option>
             <option value="Bendahara">Bendahara</option>
+            <option value="External">External (Client)</option>
             <option value="Ketua Umum">Ketua Umum</option>
           </select>
           <span className="text-xs text-slate-500 font-mono pl-2">Total: <strong>{filtered.length}</strong> Akun</span>
@@ -438,6 +439,7 @@ export function SdmUserManagement({ users, onAddUser, onUpdateUser, onDeleteUser
                     <option value="SDM">SDM</option>
                     <option value="Humas">Humas</option>
                     <option value="Bendahara">Bendahara</option>
+                    <option value="External">External (Client)</option>
                     <option value="Ketua Umum">Ketua Umum</option>
                   </select>
                 </div>
@@ -501,9 +503,10 @@ interface SdmTalentListProps {
   talents: User[];
   penugasanList?: Penugasan[];
   onNavigateToScreen?: (screenId: string) => void;
+  onToggleTalentStatus?: (userId: string) => void;
 }
 
-export function SdmTalentList({ talents, penugasanList = [], onNavigateToScreen }: SdmTalentListProps) {
+export function SdmTalentList({ talents, penugasanList = [], onNavigateToScreen, onToggleTalentStatus }: SdmTalentListProps) {
   const [filterAngkatan, setFilterAngkatan] = useState('Semua');
   const [filterKeaktifan, setFilterKeaktifan] = useState('Semua');
   const [filterStatus, setFilterStatus] = useState('Semua');
@@ -527,8 +530,7 @@ export function SdmTalentList({ talents, penugasanList = [], onNavigateToScreen 
     };
   }, [selectedTalentProfile]);
 
-  // 15 data dummy talent
-  const talentList = talents.filter(u => u.peran === 'Talent').slice(0, 15);
+  const talentList = talents.filter(u => u.peran === 'Talent');
   
   const filtered = talentList.filter(t => {
     const matchAngkatan = filterAngkatan === 'Semua' || t.angkatan === filterAngkatan;
@@ -560,8 +562,8 @@ export function SdmTalentList({ talents, penugasanList = [], onNavigateToScreen 
     <div className="space-y-6 animate-fade-in font-sans">
       <div className="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-black text-[#1A3C5E]">Daftar Talent (Khusus SDM)</h2>
-          <p className="text-xs text-slate-500 mt-0.5">Direktori ketersediaan duta wisata, riwayat keaktifan 30 hari, dan rincian honorarium.</p>
+          <h2 className="text-2xl font-black text-[#1A3C5E]">Kelola Status Talent</h2>
+          <p className="text-xs text-slate-500 mt-0.5">Direktori ketersediaan duta wisata, metrik keaktifan & honor 30 hari, serta saklar instan ubah status Aktif/Nonaktif.</p>
         </div>
         <div className="flex items-center gap-2">
           <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-[#1A3C5E] border border-blue-200">
@@ -705,11 +707,29 @@ export function SdmTalentList({ talents, penugasanList = [], onNavigateToScreen 
                         Rp {(t.totalHonor30Hari || 1750000).toLocaleString('id-ID')}
                       </td>
                       <td className="p-3.5 text-center whitespace-nowrap">
-                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                          t.status === 'Aktif' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'
-                        }`}>
-                          {t.status}
-                        </span>
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={t.status === 'Aktif'}
+                            onClick={() => onToggleTalentStatus?.(t.id)}
+                            className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
+                              t.status === 'Aktif' ? 'bg-emerald-500' : 'bg-slate-300'
+                            }`}
+                            title={`Ubah status ${t.nama} menjadi ${t.status === 'Aktif' ? 'Nonaktif' : 'Aktif'}`}
+                          >
+                            <span
+                              className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition duration-200 ${
+                                t.status === 'Aktif' ? 'translate-x-4' : 'translate-x-0'
+                              }`}
+                            />
+                          </button>
+                          <span className={`text-[10px] font-bold min-w-[48px] text-left ${
+                            t.status === 'Aktif' ? 'text-emerald-700' : 'text-slate-500'
+                          }`}>
+                            {t.status}
+                          </span>
+                        </div>
                       </td>
                       <td className="p-3.5 text-center whitespace-nowrap">
                         <button
@@ -964,6 +984,12 @@ export function SdmPenugasanManagement({
   onUpdatePenugasan,
   onDeletePenugasan
 }: SdmPenugasanManagementProps) {
+  const [activeTab, setActiveTab] = useState<'PLOTTING' | 'LIST'>('PLOTTING');
+  const [selectedKegiatanId, setSelectedKegiatanId] = useState<string>(kegiatanList[0]?.id || '');
+  const [selectedTalentIds, setSelectedTalentIds] = useState<string[]>([]);
+  const [plottingHonor, setPlottingHonor] = useState<number>(350000);
+  const [plottingNotice, setPlottingNotice] = useState<string | null>(null);
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<Penugasan | null>(null);
   const [penugasanToDelete, setPenugasanToDelete] = useState<Penugasan | null>(null);
@@ -976,6 +1002,57 @@ export function SdmPenugasanManagement({
 
   const [filterStatus, setFilterStatus] = useState('Semua');
   const [searchQuery, setSearchQuery] = useState('');
+
+  const selectedKegiatan = kegiatanList.find(k => k.id === selectedKegiatanId) || kegiatanList[0];
+  const alreadyPlottedTalentIds = new Set(
+    selectedKegiatan
+      ? penugasanList
+          .filter(
+            p =>
+              (p.kegiatanId === selectedKegiatan.id ||
+                p.kegiatanNama.toLowerCase() === selectedKegiatan.namaKegiatan.toLowerCase()) &&
+              p.status !== 'Ditolak'
+          )
+          .map(p => p.talentId)
+      : []
+  );
+
+  const selectableTalents = talents.filter(t => t.status === 'Aktif' && !alreadyPlottedTalentIds.has(t.id));
+
+  const toggleSelectTalent = (id: string) => {
+    setSelectedTalentIds(prev => (prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]));
+  };
+
+  const toggleSelectAllTalents = () => {
+    if (selectedTalentIds.length === selectableTalents.length && selectableTalents.length > 0) {
+      setSelectedTalentIds([]);
+    } else {
+      setSelectedTalentIds(selectableTalents.map(t => t.id));
+    }
+  };
+
+  const handleSavePlotting = () => {
+    if (!selectedKegiatan || selectedTalentIds.length === 0) return;
+    selectedTalentIds.forEach((tid, idx) => {
+      const t = talents.find(u => u.id === tid);
+      if (!t) return;
+      onAddPenugasan({
+        id: `p_${Date.now()}_${idx}`,
+        kegiatanId: selectedKegiatan.id,
+        kegiatanNama: selectedKegiatan.namaKegiatan,
+        tanggal: selectedKegiatan.tanggal,
+        lokasi: selectedKegiatan.lokasi,
+        talentId: t.id,
+        talentNama: t.nama,
+        status: 'Menunggu Konfirmasi',
+        honor: plottingHonor || 350000,
+        statusBayar: 'Belum Dibayar'
+      });
+    });
+    setPlottingNotice(`${selectedTalentIds.length} talent berhasil diplotting ke kegiatan "${selectedKegiatan.namaKegiatan}".`);
+    setSelectedTalentIds([]);
+    setTimeout(() => setPlottingNotice(null), 4000);
+  };
 
   // Penugasan filter & search
   const filtered = penugasanList.filter(item => {
@@ -1043,17 +1120,218 @@ export function SdmPenugasanManagement({
     <div className="space-y-6 animate-fade-in font-sans">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
-          <h2 className="text-2xl font-black text-[#1A3C5E]">Penugasan Talent</h2>
-          <p className="text-xs text-slate-500 mt-0.5">Tabel 12 jadwal penugasan dan status respon duta wisata.</p>
+          <h2 className="text-2xl font-black text-[#1A3C5E]">Plotting Talent & Penugasan</h2>
+          <p className="text-xs text-slate-500 mt-0.5">Pilih kegiatan di bagian atas, centang beberapa talent di bawah, lalu simpan penugasan secara massal.</p>
         </div>
-        <button
-          onClick={handleOpenAdd}
-          className="bg-[#1A3C5E] hover:bg-slate-800 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" />Buat Penugasan Baru
-        </button>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <div className="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold">
+            <button
+              type="button"
+              onClick={() => setActiveTab('PLOTTING')}
+              className={`px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${
+                activeTab === 'PLOTTING' ? 'bg-[#1A3C5E] text-white shadow-xs' : 'text-slate-600 hover:text-[#1A3C5E]'
+              }`}
+            >
+              Plotting Multi-Select
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('LIST')}
+              className={`px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${
+                activeTab === 'LIST' ? 'bg-[#1A3C5E] text-white shadow-xs' : 'text-slate-600 hover:text-[#1A3C5E]'
+              }`}
+            >
+              Daftar Penugasan ({penugasanList.length})
+            </button>
+          </div>
+          {activeTab === 'LIST' && (
+            <button
+              onClick={handleOpenAdd}
+              className="bg-[#1A3C5E] hover:bg-slate-800 text-white font-bold py-2 px-3.5 rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />Tambah Manual
+            </button>
+          )}
+        </div>
       </div>
 
+      {plottingNotice && (
+        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-between gap-2">
+          <span className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            {plottingNotice}
+          </span>
+          <button onClick={() => setPlottingNotice(null)} className="text-emerald-700 hover:text-emerald-900 cursor-pointer"><X className="w-4 h-4" /></button>
+        </div>
+      )}
+
+      {activeTab === 'PLOTTING' && (
+        <div className="space-y-5">
+          {/* Bagian Atas: Info Detail Kegiatan */}
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div className="flex-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Pilih Kegiatan untuk Plotting Talent
+                </label>
+                <select
+                  value={selectedKegiatan?.id || ''}
+                  onChange={(e) => {
+                    setSelectedKegiatanId(e.target.value);
+                    setSelectedTalentIds([]);
+                  }}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-[#1A3C5E] focus:outline-none focus:border-[#1A3C5E]"
+                >
+                  {kegiatanList.map((k) => (
+                    <option key={k.id} value={k.id}>
+                      [{k.status}] {k.namaKegiatan} — {k.tanggal}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="w-full md:w-52">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Estimasi Honor / Talent (Rp)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  step={50000}
+                  value={plottingHonor}
+                  onChange={(e) => setPlottingHonor(Number(e.target.value))}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs font-bold text-emerald-700 focus:outline-none focus:border-[#1A3C5E]"
+                />
+              </div>
+            </div>
+
+            {selectedKegiatan && (
+              <div className="p-4 rounded-xl bg-blue-50/50 border border-blue-200/70 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div>
+                  <span className="text-[10px] font-bold uppercase text-slate-400 block">Nama Kegiatan</span>
+                  <strong className="text-[#1A3C5E] text-sm">{selectedKegiatan.namaKegiatan}</strong>
+                  <span className="block mt-1">
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                      selectedKegiatan.status === 'Butuh Plotting'
+                        ? 'bg-amber-50 text-amber-800 border-amber-200'
+                        : selectedKegiatan.status === 'Selesai'
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                        : 'bg-blue-50 text-[#1A3C5E] border-blue-200'
+                    }`}>
+                      {selectedKegiatan.status}
+                    </span>
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[10px] font-bold uppercase text-slate-400 block">Tanggal & Lokasi</span>
+                  <span className="font-mono font-semibold text-slate-700 block">{selectedKegiatan.tanggal}</span>
+                  <span className="text-slate-600 block mt-0.5">{selectedKegiatan.lokasi}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] font-bold uppercase text-slate-400 block">Deskripsi & Arahan</span>
+                  <p className="text-slate-600 leading-relaxed">{selectedKegiatan.deskripsi}</p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Bagian Bawah: Tabel Daftar Talent dengan Checkbox Multi-Select */}
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div className="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+              <div className="text-xs text-slate-600">
+                <strong className="text-[#1A3C5E]">{selectedTalentIds.length}</strong> talent dipilih &bull;{' '}
+                <span className="text-slate-500">{alreadyPlottedTalentIds.size} sudah diplotting pada kegiatan ini</span>
+              </div>
+              <button
+                type="button"
+                disabled={selectedTalentIds.length === 0 || !selectedKegiatan}
+                onClick={handleSavePlotting}
+                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+              >
+                <Check className="w-4 h-4" /> Simpan Penugasan ({selectedTalentIds.length})
+              </button>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="bg-slate-50 text-slate-700 font-bold border-b border-slate-200 uppercase tracking-wider text-[11px]">
+                    <th className="p-3.5 w-12 text-center">
+                      <input
+                        type="checkbox"
+                        checked={selectableTalents.length > 0 && selectedTalentIds.length === selectableTalents.length}
+                        onChange={toggleSelectAllTalents}
+                        className="w-4 h-4 accent-[#1A3C5E] cursor-pointer"
+                        title="Pilih semua talent aktif yang tersedia"
+                      />
+                    </th>
+                    <th className="p-3.5">Nama Talent</th>
+                    <th className="p-3.5">Angkatan</th>
+                    <th className="p-3.5">Spesialisasi</th>
+                    <th className="p-3.5 text-center">Keaktifan 30 Hari</th>
+                    <th className="p-3.5 text-center">Rating</th>
+                    <th className="p-3.5 text-center">Ketersediaan</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-slate-700">
+                  {talents.map((t) => {
+                    const isPlotted = alreadyPlottedTalentIds.has(t.id);
+                    const isInactive = t.status !== 'Aktif';
+                    const isDisabled = isPlotted || isInactive;
+                    const isChecked = selectedTalentIds.includes(t.id);
+                    return (
+                      <tr
+                        key={t.id}
+                        onClick={() => !isDisabled && toggleSelectTalent(t.id)}
+                        className={`transition-colors ${
+                          isDisabled
+                            ? 'bg-slate-50/70 opacity-60 cursor-not-allowed'
+                            : isChecked
+                            ? 'bg-blue-50/70 cursor-pointer'
+                            : 'hover:bg-slate-50 cursor-pointer'
+                        }`}
+                      >
+                        <td className="p-3.5 text-center" onClick={(e) => e.stopPropagation()}>
+                          <input
+                            type="checkbox"
+                            disabled={isDisabled}
+                            checked={isChecked}
+                            onChange={() => toggleSelectTalent(t.id)}
+                            className="w-4 h-4 accent-[#1A3C5E] cursor-pointer disabled:cursor-not-allowed"
+                          />
+                        </td>
+                        <td className="p-3.5 font-bold text-[#1A3C5E]">{t.nama}</td>
+                        <td className="p-3.5 font-mono text-slate-600">{t.angkatan || '-'}</td>
+                        <td className="p-3.5 text-slate-600">{t.spesialisasi || 'Protokoler & Duta Wisata'}</td>
+                        <td className="p-3.5 text-center font-mono font-semibold">{t.keaktifan30Hari ?? 0} Tugas</td>
+                        <td className="p-3.5 text-center font-mono font-bold text-amber-600">
+                          {(t.rating ?? 4.8).toFixed(1)}
+                        </td>
+                        <td className="p-3.5 text-center">
+                          {isPlotted ? (
+                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                              Sudah Diplotting
+                            </span>
+                          ) : isInactive ? (
+                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">
+                              Nonaktif
+                            </span>
+                          ) : (
+                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              Tersedia
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'LIST' && (
+      <>
       {/* Filter & Search Bar */}
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="relative flex-1">
@@ -1140,6 +1418,8 @@ export function SdmPenugasanManagement({
           </table>
         </div>
       </div>
+      </>
+      )}
 
       {/* Modal Penugasan */}
       {isModalOpen && (

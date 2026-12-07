@@ -214,6 +214,101 @@ if (currentScreen === 'GUEST_HOME') {
           </ul>
         </div>
       </div>
+
+      {/* Section Struktur Pengurus Paguyuban */}
+      <div className="bg-white rounded-2xl p-6 md:p-8 border border-slate-200 shadow-xs space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full inline-block mb-1.5">
+              Periode 2024 – 2027
+            </span>
+            <h3 className="text-xl font-black text-[#1A3C5E]">Struktur Pengurus Paguyuban</h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Jajaran pengurus inti Paguyuban Cak &amp; Ning Surabaya di bawah pembinaan Disbudporapar Kota Surabaya.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            {
+              jabatan: 'Ketua Umum',
+              nama: 'Cak Sandy Wicaksana, S.I.Kom',
+              angkatan: 'Cak Surabaya 2021',
+              divisi: 'Pimpinan & Kebijakan Organisasi',
+              accent: 'from-[#1A3C5E] to-blue-800'
+            },
+            {
+              jabatan: 'Wakil Ketua Umum',
+              nama: 'Ning Nadia Larasati, S.E',
+              angkatan: 'Ning Surabaya 2021',
+              divisi: 'Koordinasi Internal & Program',
+              accent: 'from-rose-600 to-pink-700'
+            },
+            {
+              jabatan: 'Koordinator Sie SDM & Diklat',
+              nama: 'Cak Dimas Rahmad, S.Pd',
+              angkatan: 'Cak Surabaya 2022',
+              divisi: 'Pembinaan Talent & Plotting Tugas',
+              accent: 'from-emerald-600 to-teal-700'
+            },
+            {
+              jabatan: 'Koordinator Sie Humas',
+              nama: 'Ning Syafira Amelia, S.Hub.Int',
+              angkatan: 'Ning Surabaya 2022',
+              divisi: 'Kemitraan Client, Media & Sponsor',
+              accent: 'from-amber-600 to-orange-600'
+            },
+            {
+              jabatan: 'Bendahara Umum',
+              nama: 'Cak Reza Fahlevi, S.E',
+              angkatan: 'Cak Surabaya 2022',
+              divisi: 'Keuangan & Pencairan Honorarium',
+              accent: 'from-indigo-600 to-blue-700'
+            },
+            {
+              jabatan: 'Sekretaris Umum',
+              nama: 'Ning Azzahra Putri, S.H',
+              angkatan: 'Ning Surabaya 2023',
+              divisi: 'Administrasi & Kesekretariatan',
+              accent: 'from-purple-600 to-violet-700'
+            },
+            {
+              jabatan: 'Koordinator Budaya & Tradisi',
+              nama: 'Cak Bagus Mahendra, S.Sn',
+              angkatan: 'Cak Surabaya 2023',
+              divisi: 'Pelestarian Busana & Seni Lokal',
+              accent: 'from-slate-700 to-slate-900'
+            },
+            {
+              jabatan: 'Koordinator Media Kreatif',
+              nama: 'Ning Klarissa Dewi, S.Ds',
+              angkatan: 'Ning Surabaya 2023',
+              divisi: 'Dokumentasi & Publikasi Digital',
+              accent: 'from-cyan-600 to-sky-700'
+            }
+          ].map((pengurus, idx) => (
+            <div
+              key={idx}
+              className="rounded-2xl border border-slate-200 p-4 bg-slate-50/60 hover:bg-white hover:shadow-md transition-all flex flex-col items-center text-center"
+            >
+              <div
+                className={`w-14 h-14 rounded-2xl bg-gradient-to-tr ${pengurus.accent} text-white flex items-center justify-center font-black text-lg shadow-sm mb-3`}
+              >
+                {pengurus.nama.replace(/(Cak|Ning)\s+/i, '').charAt(0)}
+              </div>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                {pengurus.jabatan}
+              </span>
+              <h4 className="font-extrabold text-sm text-[#1A3C5E] mt-2 leading-snug">{pengurus.nama}</h4>
+              <span className="text-[11px] font-mono text-slate-500 mt-0.5">{pengurus.angkatan}</span>
+              <p className="text-[11px] text-slate-500 mt-2 pt-2 border-t border-slate-200/80 w-full">
+                {pengurus.divisi}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

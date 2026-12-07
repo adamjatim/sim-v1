@@ -1,4 +1,4 @@
-export type Role = 'Guest' | 'SDM' | 'Humas' | 'Talent' | 'Bendahara' | 'Ketua Umum';
+export type Role = 'Guest' | 'External' | 'SDM' | 'Humas' | 'Talent' | 'Bendahara' | 'Ketua Umum';
 
 export interface User {
   id: string;
@@ -8,6 +8,7 @@ export interface User {
   telepon: string;
   peran: Role;
   status: 'Aktif' | 'Nonaktif';
+  namaInstansi?: string; // Khusus External / Client
   angkatan?: string; // Khusus Talent: 'Cak Ning 2021', 'Cak Ning 2022', etc.
   foto?: string;
   keaktifan30Hari?: number; // Keaktifan tugas dlm 30 hari (e.g. 6x)
@@ -16,6 +17,7 @@ export interface User {
   rating?: number; // e.g. 4.95
   bio?: string;
   portofolioLink?: string;
+  portofolioFiles?: { id: string; nama: string; tipe: 'Foto' | 'Video' | 'Sertifikat' | 'Dokumen'; ukuran: string; url?: string; tanggal: string }[];
   bahasa?: string[];
   tinggiBadan?: number;
   kategoriAcaraCocok?: string[];
@@ -74,13 +76,17 @@ export interface Kegiatan {
 export interface PengajuanPenugasan {
   id: string;
   namaKegiatan: string;
+  jenisAcara?: string;
   tanggal: string;
   client: string;
-  status: 'Draft Usulan' | 'Diajukan ke SDM' | 'Disetujui' | 'Dibatalkan';
+  status: 'Menunggu' | 'Draft Usulan' | 'Diajukan ke SDM' | 'Disetujui' | 'Ditolak' | 'Dibatalkan';
   lokasi?: string;
+  estimasiBiaya?: number;
   kebutuhanTalent?: number;
   usulanTalentNama?: string[];
   keterangan?: string;
+  alasanPenolakan?: string;
+  diajukanOlehUserId?: string;
 }
 
 export interface Penugasan {

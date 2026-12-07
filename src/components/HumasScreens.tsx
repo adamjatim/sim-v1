@@ -176,32 +176,20 @@ export function HumasDashboard({
 }
 
 // ============================================================================
-// 2. HALAMAN KELOLA CLIENT (12 Data Dummy + Tombol Tambah, Edit & Hapus)
+// 2. HALAMAN LIHAT DATA CLIENT (Read-Only + Modal Detail Klien)
 // ============================================================================
 interface HumasClientsProps {
   clients: Client[];
-  onAddClient: (c: Client) => void;
-  onUpdateClient: (c: Client) => void;
-  onDeleteClient: (id: string) => void;
+  onAddClient?: (c: Client) => void;
+  onUpdateClient?: (c: Client) => void;
+  onDeleteClient?: (id: string) => void;
 }
 
-export function HumasClients({ clients, onAddClient, onUpdateClient, onDeleteClient }: HumasClientsProps) {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingClient, setEditingClient] = useState<Client | null>(null);
-  const [clientToDelete, setClientToDelete] = useState<Client | null>(null);
+export function HumasClients({ clients }: HumasClientsProps) {
   const [selectedClientDetail, setSelectedClientDetail] = useState<Client | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
-  const [formInstansi, setFormInstansi] = useState('');
-  const [formKontak, setFormKontak] = useState('');
-  const [formTelepon, setFormTelepon] = useState('');
-  const [formEmail, setFormEmail] = useState('');
-  const [formAlamat, setFormAlamat] = useState('');
-  const [formError, setFormError] = useState<string | null>(null);
-
-  // 12 data dummy
-  const clientList = clients.slice(0, 12);
-  const filteredClients = clientList;
+  const filteredClients = clients;
 
   const handleCopyText = (text: string, fieldName: string) => {
     navigator.clipboard.writeText(text);
@@ -209,81 +197,24 @@ export function HumasClients({ clients, onAddClient, onUpdateClient, onDeleteCli
     setTimeout(() => setCopiedField(null), 2000);
   };
 
-  const handleOpenAdd = () => {
-    setEditingClient(null);
-    setFormInstansi('');
-    setFormKontak('');
-    setFormTelepon('');
-    setFormEmail('');
-    setFormAlamat('');
-    setFormError(null);
-    setIsModalOpen(true);
-  };
-
-  const handleOpenEdit = (c: Client) => {
-    setEditingClient(c);
-    setFormInstansi(c.namaInstansi);
-    setFormKontak(c.kontakPerson);
-    setFormTelepon(c.telepon);
-    setFormEmail(c.email);
-    setFormAlamat(c.alamat);
-    setFormError(null);
-    setIsModalOpen(true);
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formInstansi.trim() || !formKontak.trim() || !formTelepon.trim() || !formEmail.trim()) {
-      setFormError('Mohon lengkapi seluruh field wajib data client mitra!');
-      return;
-    }
-    setFormError(null);
-
-    if (editingClient) {
-      onUpdateClient({
-        ...editingClient,
-        namaInstansi: formInstansi,
-        kontakPerson: formKontak,
-        telepon: formTelepon,
-        email: formEmail,
-        alamat: formAlamat
-      });
-    } else {
-      onAddClient({
-        id: 'c_' + Date.now(),
-        namaInstansi: formInstansi,
-        kontakPerson: formKontak,
-        telepon: formTelepon,
-        email: formEmail,
-        alamat: formAlamat,
-        status: 'Aktif',
-        catatanInteraksi: []
-      });
-    }
-    setIsModalOpen(false);
-  };
-
   return (
     <div className="space-y-6 animate-fade-in font-sans">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
-          <h2 className="text-2xl font-black text-[#1A3C5E]">Kelola Client Mitra</h2>
-          <p className="text-xs text-slate-500 mt-0.5">Database 12 instansi mitra dinas dan korporasi pemohon penugasan duta wisata. Klik salah satu klien untuk melihat detail lengkap.</p>
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[10px] font-bold uppercase tracking-wider mb-1">
+            Mode Lihat Saja (Read-Only)
+          </div>
+          <h2 className="text-2xl font-black text-[#1A3C5E]">Lihat Data Client</h2>
+          <p className="text-xs text-slate-500 mt-0.5">Daftar instansi mitra & akun External yang sudah terdaftar. Klik baris klien untuk melihat detail kemitraan.</p>
         </div>
-        <button
-          onClick={handleOpenAdd}
-          className="bg-[#1A3C5E] hover:bg-slate-800 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" />Tambah Client
-        </button>
       </div>
 
       <div className="flex items-center justify-between gap-4 bg-white px-4 py-3 rounded-xl border border-slate-200 shadow-xs">
-        <span className="text-xs text-slate-500 font-medium">Daftar Instansi & Mitra Terhubung (Pilih untuk melihat detail kemitraan)</span>
+        <span className="text-xs text-slate-500 font-medium">Daftar Instansi & Mitra Terdaftar (Klik baris untuk melihat profil lengkap)</span>
         <span className="text-xs text-slate-500 font-mono">Total: <strong>{filteredClients.length}</strong> Client</span>
       </div>
 
-      {/* Tabel dengan kolom: No, Nama Instansi, Kontak Person, Telepon, Email, Aksi (Tombol Detail, Edit & Hapus) */}
+      {/* Tabel Read-Only */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
@@ -294,7 +225,7 @@ export function HumasClients({ clients, onAddClient, onUpdateClient, onDeleteCli
                 <th className="p-3.5">Kontak Person</th>
                 <th className="p-3.5">Telepon</th>
                 <th className="p-3.5">Email</th>
-                <th className="p-3.5 text-center">Aksi Humas</th>
+                <th className="p-3.5 text-center">Detail</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
@@ -315,27 +246,13 @@ export function HumasClients({ clients, onAddClient, onUpdateClient, onDeleteCli
                   <td className="p-3.5 font-mono text-slate-600">{client.telepon}</td>
                   <td className="p-3.5 text-slate-600">{client.email}</td>
                   <td className="p-3.5 text-center">
-                    <div className="flex items-center justify-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
                       <button
                         onClick={() => setSelectedClientDetail(client)}
                         className="px-2.5 py-1 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
                         title="Lihat Detail Client"
                       >
                         <Eye className="w-3 h-3" /> Detail
-                      </button>
-                      <button
-                        onClick={() => handleOpenEdit(client)}
-                        className="px-2.5 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
-                        title="Edit Client"
-                      >
-                        <Edit2 className="w-3 h-3" /> Edit
-                      </button>
-                      <button
-                        onClick={() => setClientToDelete(client)}
-                        className="px-2.5 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 font-semibold text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
-                        title="Hapus Client"
-                      >
-                        <Trash2 className="w-3 h-3" /> Hapus
                       </button>
                     </div>
                   </td>
@@ -487,19 +404,9 @@ export function HumasClients({ clients, onAddClient, onUpdateClient, onDeleteCli
               </div>
             </div>
 
-            {/* Footer Modal */}
+            {/* Footer Modal (Read-Only) */}
             <div className="flex items-center justify-between gap-2 pt-4 border-t border-slate-100">
-              <button
-                type="button"
-                onClick={() => {
-                  const client = selectedClientDetail;
-                  setSelectedClientDetail(null);
-                  handleOpenEdit(client);
-                }}
-                className="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
-              >
-                <Edit2 className="w-3.5 h-3.5" /> Edit Data Klien
-              </button>
+              <span className="text-[11px] text-slate-400 italic">Data client bersifat read-only (hanya lihat).</span>
               <button
                 type="button"
                 onClick={() => setSelectedClientDetail(null)}
@@ -511,123 +418,6 @@ export function HumasClients({ clients, onAddClient, onUpdateClient, onDeleteCli
           </div>
         </div>
       )}
-
-      {/* Modal Tambah / Edit Client */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
-            <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-              <h3 className="font-bold text-base text-[#1A3C5E]">
-                {editingClient ? 'Edit Client Mitra' : 'Tambah Client Mitra Baru'}
-              </h3>
-              <button onClick={() => setIsModalOpen(false)} className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="py-4 space-y-3 text-xs">
-              {formError && (
-                <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
-                  <span>{formError}</span>
-                </div>
-              )}
-              <div>
-                <label className="block text-slate-700 font-bold mb-1">Nama Instansi *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Contoh: PT Grand City Surabaya"
-                  value={formInstansi}
-                  onChange={(e) => setFormInstansi(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:border-[#1A3C5E]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-slate-700 font-bold mb-1">Kontak Person (PIC) *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Contoh: Bpk. Ir. Hermawan"
-                  value={formKontak}
-                  onChange={(e) => setFormKontak(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:border-[#1A3C5E]"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-700 font-bold mb-1">Nomor Telepon *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="031-5345678"
-                    value={formTelepon}
-                    onChange={(e) => setFormTelepon(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:border-[#1A3C5E]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-slate-700 font-bold mb-1">Email Resmi *</label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="kontak@instansi.com"
-                    value={formEmail}
-                    onChange={(e) => setFormEmail(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:border-[#1A3C5E]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-slate-700 font-bold mb-1">Alamat Lengkap</label>
-                <textarea
-                  rows={2}
-                  placeholder="Jl. Walikota Mustajab No. 1, Surabaya..."
-                  value={formAlamat}
-                  onChange={(e) => setFormAlamat(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:border-[#1A3C5E]"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#1A3C5E] hover:bg-slate-800 text-white font-semibold cursor-pointer"
-                >
-                  Simpan Client
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Modal Konfirmasi Hapus Klien */}
-      <DeleteConfirmModal
-        isOpen={clientToDelete !== null}
-        onClose={() => setClientToDelete(null)}
-        onConfirm={() => {
-          if (clientToDelete) {
-            onDeleteClient(clientToDelete.id);
-            setClientToDelete(null);
-          }
-        }}
-        title="Hapus Data Klien / Instansi"
-        itemType="Data Klien"
-        itemName={clientToDelete?.namaInstansi}
-        message="Apakah Anda yakin ingin menghapus instansi klien ini? Data kontak dan riwayat kemitraan akan dihapus dari daftar."
-        confirmButtonText="Ya, Hapus Klien"
-      />
     </div>
   );
 }
@@ -1065,7 +855,7 @@ export function HumasSponsors({ sponsors, onAddSponsor, onUpdateSponsor, onDelet
 }
 
 // ============================================================================
-// 4. HALAMAN KELOLA PENGAJUAN PENUGASAN (10 Data Dummy + Tombol Ajukan, Edit, Batalkan)
+// 4. HALAMAN VALIDASI PENGAJUAN KEGIATAN (Setujui / Tolak dengan Alasan Penolakan)
 // ============================================================================
 interface HumasPengajuanProps {
   pengajuanList: PengajuanPenugasan[];
@@ -1073,17 +863,25 @@ interface HumasPengajuanProps {
   onAddPengajuan: (p: PengajuanPenugasan) => void;
   onUpdatePengajuan: (p: PengajuanPenugasan) => void;
   onCancelPengajuan: (id: string) => void;
+  onApprovePengajuan?: (id: string) => void;
+  onRejectPengajuan?: (id: string, alasan: string) => void;
 }
 
 export function HumasPengajuanPenugasan({ 
   pengajuanList, 
   onAddPengajuan, 
   onUpdatePengajuan, 
-  onCancelPengajuan 
+  onCancelPengajuan,
+  onApprovePengajuan,
+  onRejectPengajuan
 }: HumasPengajuanProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<PengajuanPenugasan | null>(null);
   const [pengajuanToCancel, setPengajuanToCancel] = useState<PengajuanPenugasan | null>(null);
+  const [pengajuanToReject, setPengajuanToReject] = useState<PengajuanPenugasan | null>(null);
+  const [rejectReason, setRejectReason] = useState('');
+  const [rejectError, setRejectError] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState<{ type: 'success' | 'warning'; text: string } | null>(null);
   const [selectedPengajuanDetail, setSelectedPengajuanDetail] = useState<PengajuanPenugasan | null>(null);
   const [isCopiedSummary, setIsCopiedSummary] = useState(false);
 
@@ -1092,9 +890,51 @@ export function HumasPengajuanPenugasan({
   const [formClient, setFormClient] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
 
-  // 10 data dummy
-  const list10 = pengajuanList.slice(0, 10);
-  const filtered = list10;
+  const filtered = pengajuanList;
+
+  const showToast = (type: 'success' | 'warning', text: string) => {
+    setToastMsg({ type, text });
+    setTimeout(() => setToastMsg(null), 3500);
+  };
+
+  const handleApprove = (item: PengajuanPenugasan) => {
+    if (onApprovePengajuan) {
+      onApprovePengajuan(item.id);
+    } else {
+      onUpdatePengajuan({ ...item, status: 'Disetujui', alasanPenolakan: undefined });
+    }
+    if (selectedPengajuanDetail?.id === item.id) {
+      setSelectedPengajuanDetail({ ...item, status: 'Disetujui', alasanPenolakan: undefined });
+    }
+    showToast('success', `Pengajuan "${item.namaKegiatan}" berhasil disetujui dan diteruskan ke SDM untuk plotting talent.`);
+  };
+
+  const handleOpenRejectModal = (item: PengajuanPenugasan) => {
+    setPengajuanToReject(item);
+    setRejectReason(item.alasanPenolakan || '');
+    setRejectError(null);
+  };
+
+  const handleConfirmReject = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pengajuanToReject) return;
+    if (!rejectReason.trim()) {
+      setRejectError('Alasan penolakan wajib diisi agar pihak External/Client mengetahui tindak lanjutnya.');
+      return;
+    }
+    if (onRejectPengajuan) {
+      onRejectPengajuan(pengajuanToReject.id, rejectReason.trim());
+    } else {
+      onUpdatePengajuan({ ...pengajuanToReject, status: 'Ditolak', alasanPenolakan: rejectReason.trim() });
+    }
+    if (selectedPengajuanDetail?.id === pengajuanToReject.id) {
+      setSelectedPengajuanDetail({ ...pengajuanToReject, status: 'Ditolak', alasanPenolakan: rejectReason.trim() });
+    }
+    showToast('warning', `Pengajuan "${pengajuanToReject.namaKegiatan}" ditolak dengan catatan alasan.`);
+    setPengajuanToReject(null);
+    setRejectReason('');
+    setRejectError(null);
+  };
 
   const handleOpenAdd = () => {
     setEditingItem(null);
@@ -1156,8 +996,8 @@ export function HumasPengajuanPenugasan({
     <div className="space-y-6 animate-fade-in font-sans">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
-          <h2 className="text-2xl font-black text-[#1A3C5E]">Kelola Pengajuan Penugasan</h2>
-          <p className="text-xs text-slate-500 mt-0.5">Tabel 10 berkas pengajuan penugasan dari dinas dan instansi mitra. Klik baris penugasan untuk melihat rincian usulan & status koordinasi SDM.</p>
+          <h2 className="text-2xl font-black text-[#1A3C5E]">Validasi Pengajuan Kegiatan</h2>
+          <p className="text-xs text-slate-500 mt-0.5">Daftar pengajuan kegiatan dari External/Client dan instansi mitra. Klik baris untuk detail, lalu pilih Setujui atau Tolak.</p>
         </div>
         <button
           onClick={handleOpenAdd}
@@ -1167,8 +1007,22 @@ export function HumasPengajuanPenugasan({
         </button>
       </div>
 
+      {toastMsg && (
+        <div className={`p-3 rounded-xl border text-xs font-semibold flex items-center justify-between gap-2 ${
+          toastMsg.type === 'success'
+            ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+            : 'bg-rose-50 border-rose-200 text-rose-800'
+        }`}>
+          <span className="flex items-center gap-2">
+            {toastMsg.type === 'success' ? <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> : <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />}
+            {toastMsg.text}
+          </span>
+          <button onClick={() => setToastMsg(null)} className="text-slate-400 hover:text-slate-600 cursor-pointer"><X className="w-4 h-4" /></button>
+        </div>
+      )}
+
       <div className="flex items-center justify-between gap-4 bg-white px-4 py-3 rounded-xl border border-slate-200 shadow-xs">
-        <span className="text-xs text-slate-500 font-medium">Daftar Pengajuan Penugasan Aktif (Pilih untuk melihat detail berkas)</span>
+        <span className="text-xs text-slate-500 font-medium">Daftar Pengajuan Penugasan (Klik baris untuk melihat detail berkas & alasan penolakan)</span>
         <span className="text-xs text-slate-500 font-mono">Total: <strong>{filtered.length}</strong> Pengajuan</span>
       </div>
 
@@ -1183,15 +1037,15 @@ export function HumasPengajuanPenugasan({
                 <th className="p-3.5">Tanggal</th>
                 <th className="p-3.5">Client</th>
                 <th className="p-3.5 text-center">Status</th>
-                <th className="p-3.5 text-center">Aksi Humas</th>
+                <th className="p-3.5 text-center">Aksi Validasi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
               {filtered.map((item, idx) => {
-                let badgeClass = 'bg-blue-50 text-[#1A3C5E] border-blue-200';
+                const isPending = item.status === 'Menunggu' || item.status === 'Diajukan ke SDM' || item.status === 'Draft Usulan';
+                let badgeClass = 'bg-amber-50 text-amber-800 border-amber-200';
                 if (item.status === 'Disetujui') badgeClass = 'bg-emerald-50 text-emerald-800 border-emerald-200';
-                if (item.status === 'Diajukan ke SDM') badgeClass = 'bg-amber-50 text-amber-800 border-amber-200';
-                if (item.status === 'Dibatalkan') badgeClass = 'bg-red-50 text-red-800 border-red-200';
+                if (item.status === 'Ditolak' || item.status === 'Dibatalkan') badgeClass = 'bg-rose-50 text-rose-800 border-rose-200';
 
                 return (
                   <tr 
@@ -1204,7 +1058,9 @@ export function HumasPengajuanPenugasan({
                       <div className="font-bold text-[#1A3C5E] group-hover:text-amber-800 transition-colors">
                         {item.namaKegiatan}
                       </div>
-                      <span className="text-[10px] text-slate-400 font-normal">Klik untuk melihat detail berkas & usulan talent</span>
+                      <span className="text-[10px] text-slate-400 font-normal">
+                        {item.jenisAcara ? `${item.jenisAcara} • ` : ''}Klik untuk lihat detail
+                      </span>
                     </td>
                     <td className="p-3.5 font-mono text-slate-600 whitespace-nowrap">{item.tanggal}</td>
                     <td className="p-3.5 text-slate-600 max-w-xs">{item.client}</td>
@@ -1214,7 +1070,7 @@ export function HumasPengajuanPenugasan({
                       </span>
                     </td>
                     <td className="p-3.5 text-center">
-                      <div className="flex items-center justify-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex items-center justify-center flex-wrap gap-1.5" onClick={(e) => e.stopPropagation()}>
                         <button
                           onClick={() => setSelectedPengajuanDetail(item)}
                           className="px-2.5 py-1 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
@@ -1222,23 +1078,32 @@ export function HumasPengajuanPenugasan({
                         >
                           <Eye className="w-3 h-3" /> Detail
                         </button>
-                        <button
-                          onClick={() => handleOpenEdit(item)}
-                          className="px-2.5 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
-                          title="Edit Pengajuan"
-                        >
-                          <Edit2 className="w-3 h-3" /> Edit
-                        </button>
-                        {item.status !== 'Dibatalkan' ? (
+                        {isPending && (
+                          <>
+                            <button
+                              onClick={() => handleApprove(item)}
+                              className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
+                              title="Setujui Pengajuan"
+                            >
+                              <Check className="w-3 h-3" /> Setujui
+                            </button>
+                            <button
+                              onClick={() => handleOpenRejectModal(item)}
+                              className="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white font-semibold text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
+                              title="Tolak Pengajuan dengan Alasan"
+                            >
+                              <XCircle className="w-3 h-3" /> Tolak
+                            </button>
+                          </>
+                        )}
+                        {!isPending && item.status !== 'Dibatalkan' && item.status !== 'Ditolak' && (
                           <button
                             onClick={() => setPengajuanToCancel(item)}
-                            className="px-2.5 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 font-semibold text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
+                            className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
                             title="Batalkan Pengajuan"
                           >
                             <XCircle className="w-3 h-3" /> Batalkan
                           </button>
-                        ) : (
-                          <span className="text-slate-400 text-[10px] italic">Telah Dibatalkan</span>
                         )}
                       </div>
                     </td>
@@ -1397,11 +1262,28 @@ export function HumasPengajuanPenugasan({
                   </div>
                 </div>
               </div>
+                {selectedPengajuanDetail.alasanPenolakan && (
+                  <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 space-y-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-rose-900 flex items-center gap-1">
+                      <XCircle className="w-3.5 h-3.5 text-rose-600" /> Alasan Penolakan Humas
+                    </span>
+                    <p className="text-xs text-slate-700 bg-white p-2.5 rounded-lg border border-rose-200">
+                      {selectedPengajuanDetail.alasanPenolakan}
+                    </p>
+                  </div>
+                )}
+
+                {selectedPengajuanDetail.estimasiBiaya !== undefined && (
+                  <div className="p-3 bg-emerald-50/60 rounded-xl border border-emerald-200 flex items-center justify-between text-xs">
+                    <span className="text-emerald-900 font-semibold">Estimasi Biaya dari Pemohon:</span>
+                    <strong className="font-mono text-emerald-800">Rp {selectedPengajuanDetail.estimasiBiaya.toLocaleString('id-ID')}</strong>
+                  </div>
+                )}
             </div>
 
             {/* Footer Modal */}
-            <div className="flex items-center justify-between gap-2 pt-4 border-t border-slate-100">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-100">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => handleCopySummary(selectedPengajuanDetail)}
@@ -1410,7 +1292,31 @@ export function HumasPengajuanPenugasan({
                   <Copy className="w-3.5 h-3.5" />
                   {isCopiedSummary ? 'Tersalin!' : 'Salin Ringkasan'}
                 </button>
-                {selectedPengajuanDetail.status !== 'Dibatalkan' && (
+                {(selectedPengajuanDetail.status === 'Menunggu' ||
+                  selectedPengajuanDetail.status === 'Diajukan ke SDM' ||
+                  selectedPengajuanDetail.status === 'Draft Usulan') && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleApprove(selectedPengajuanDetail)}
+                      className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <Check className="w-3.5 h-3.5" /> Setujui
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const item = selectedPengajuanDetail;
+                        setSelectedPengajuanDetail(null);
+                        handleOpenRejectModal(item);
+                      }}
+                      className="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <XCircle className="w-3.5 h-3.5" /> Tolak
+                    </button>
+                  </>
+                )}
+                {selectedPengajuanDetail.status !== 'Dibatalkan' && selectedPengajuanDetail.status !== 'Ditolak' && (
                   <button
                     type="button"
                     onClick={() => {
@@ -1504,6 +1410,108 @@ export function HumasPengajuanPenugasan({
                   className="px-4 py-2 rounded-lg bg-[#1A3C5E] hover:bg-slate-800 text-white font-semibold cursor-pointer"
                 >
                   Simpan Pengajuan
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Konfirmasi Penolakan Pengajuan (Dengan Kolom Textarea Alasan) */}
+      {pengajuanToReject && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setPengajuanToReject(null)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-rose-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex justify-between items-start border-b border-slate-100 pb-3">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                  Konfirmasi Penolakan
+                </span>
+                <h3 className="font-bold text-base text-[#1A3C5E] mt-1">Tolak Pengajuan Kegiatan</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPengajuanToReject(null)}
+                className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleConfirmReject} className="py-4 space-y-3 text-xs">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <strong className="text-[#1A3C5E] block">{pengajuanToReject.namaKegiatan}</strong>
+                <span className="text-[11px] text-slate-500">
+                  {pengajuanToReject.client} &bull; {pengajuanToReject.tanggal}
+                </span>
+              </div>
+
+              <div>
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1.5">
+                  Pilih Alasan Cepat (Opsional):
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    'Jadwal bentrok dengan agenda resmi Pemkot Surabaya.',
+                    'Pengajuan kurang dari batas waktu minimal H-3.',
+                    'Kuota personel talent pada tanggal tersebut sudah penuh.',
+                    'Berkas deskripsi & lokasi acara belum lengkap.'
+                  ].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => {
+                        setRejectReason(preset);
+                        setRejectError(null);
+                      }}
+                      className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 border border-slate-200 text-[10px] text-slate-600 cursor-pointer transition-colors text-left"
+                    >
+                      {preset}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-slate-700 font-bold mb-1">Alasan Penolakan *</label>
+                <textarea
+                  rows={3}
+                  required
+                  placeholder="Tuliskan alasan penolakan yang jelas untuk disampaikan ke pihak External/Client..."
+                  value={rejectReason}
+                  onChange={(e) => {
+                    setRejectReason(e.target.value);
+                    setRejectError(null);
+                  }}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:border-rose-500"
+                />
+              </div>
+
+              {rejectError && (
+                <div className="p-2.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg flex items-center gap-1.5 text-[11px]">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{rejectError}</span>
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setPengajuanToReject(null)}
+                  className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer flex items-center gap-1.5"
+                >
+                  <XCircle className="w-4 h-4" /> Konfirmasi Tolak
                 </button>
               </div>
             </form>

@@ -22,7 +22,10 @@ import {
   LogOut,
   ExternalLink,
   Check,
-  Filter
+  Filter,
+  Camera,
+  Building2,
+  UserPlus
 } from 'lucide-react';
 
 // ============================================================================
@@ -63,10 +66,11 @@ interface LoginProps {
   onLoginSuccess: (user: User) => void;
   users: User[];
   onBackToPublic: () => void;
+  onNavigateToRegister?: () => void;
   logoutMessage?: string;
 }
 
-export function LoginScreen({ onLoginSuccess, users, onBackToPublic, logoutMessage }: LoginProps) {
+export function LoginScreen({ onLoginSuccess, users, onBackToPublic, onNavigateToRegister, logoutMessage }: LoginProps) {
   const [username, setUsername] = useState('sdm_diklat');
   const [password, setPassword] = useState('password123');
   const [showPassword, setShowPassword] = useState(false);
@@ -79,15 +83,18 @@ export function LoginScreen({ onLoginSuccess, users, onBackToPublic, logoutMessa
     e.preventDefault();
     setInfoNotice('');
     if (!username.trim() || !password.trim()) {
-      setError('Mohon lengkapi username dan password Anda!');
+      setError('Mohon lengkapi email/username dan password Anda!');
       return;
     }
-    const found = users.find(u => u.username.toLowerCase() === username.trim().toLowerCase());
+    const query = username.trim().toLowerCase();
+    const found = users.find(
+      u => u.username.toLowerCase() === query || u.email.toLowerCase() === query
+    );
     if (found) {
       setError('');
       onLoginSuccess(found);
     } else {
-      setError('Kombinasi username atau password tidak cocok! Gunakan opsi login cepat di bawah.');
+      setError('Kombinasi email/username atau password tidak cocok! Gunakan opsi login cepat di bawah.');
     }
   };
 
@@ -280,20 +287,260 @@ export function LoginScreen({ onLoginSuccess, users, onBackToPublic, logoutMessa
               </button>
 
               <button
-                onClick={() => handleQuickLogin('Ketua Umum')}
-                className="col-span-2 p-2 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100/90 text-left cursor-pointer transition-colors"
+                onClick={() => handleQuickLogin('External')}
+                className="p-2 rounded-xl border border-sky-200 bg-sky-50/70 hover:bg-sky-100/90 text-left cursor-pointer transition-colors"
               >
-                <div className="text-[11px] font-bold text-rose-900 truncate">Cak Sandy Wicaksana (Ketua Umum)</div>
-                <div className="text-[9px] text-rose-700 font-mono">Pengawasan Eksekutif Paguyuban</div>
+                <div className="text-[11px] font-bold text-sky-900 truncate">Disbudpar (External)</div>
+                <div className="text-[9px] text-sky-700 font-mono">Mitra / Client Pengusul</div>
+              </button>
+
+              <button
+                onClick={() => handleQuickLogin('Ketua Umum')}
+                className="p-2 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100/90 text-left cursor-pointer transition-colors"
+              >
+                <div className="text-[11px] font-bold text-rose-900 truncate">Cak Sandy (Ketum)</div>
+                <div className="text-[9px] text-rose-700 font-mono">Pengawasan Eksekutif</div>
               </button>
             </div>
           </div>
+
+          {onNavigateToRegister && (
+            <div className="mt-5 pt-4 border-t border-slate-100 text-center">
+              <p className="text-xs text-slate-600">
+                Instansi / Client baru ingin mengajukan kegiatan?{' '}
+                <button
+                  type="button"
+                  onClick={onNavigateToRegister}
+                  className="font-bold text-[#1A3C5E] hover:text-amber-700 underline cursor-pointer"
+                >
+                  Daftar Akun External
+                </button>
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Footer info */}
         <p className="mt-4 text-center text-[10px] text-slate-400 font-mono">
           Sekretariat: Gedung Balai Pemuda Lt. 2, Jl. Gubernur Suryo No. 15, Surabaya
         </p>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// 1B. HALAMAN REGISTRASI AKUN EXTERNAL / CLIENT (NO AUTH)
+// ============================================================================
+interface RegisterExternalProps {
+  onRegisterSuccess: (data: {
+    namaInstansi: string;
+    kontakPerson: string;
+    email: string;
+    telepon: string;
+    alamat: string;
+    password: string;
+  }) => void;
+  onBackToLogin: () => void;
+  onBackToPublic: () => void;
+  existingEmails: string[];
+}
+
+export function RegisterExternalScreen({
+  onRegisterSuccess,
+  onBackToLogin,
+  onBackToPublic,
+  existingEmails
+}: RegisterExternalProps) {
+  const [namaInstansi, setNamaInstansi] = useState('');
+  const [kontakPerson, setKontakPerson] = useState('');
+  const [email, setEmail] = useState('');
+  const [telepon, setTelepon] = useState('');
+  const [alamat, setAlamat] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+
+    if (!namaInstansi.trim() || !kontakPerson.trim() || !email.trim() || !telepon.trim() || !password.trim()) {
+      setError('Mohon lengkapi seluruh kolom wajib pendaftaran akun External / Client.');
+      return;
+    }
+    if (password.length < 6) {
+      setError('Password minimal terdiri dari 6 karakter.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError('Konfirmasi password tidak cocok dengan password yang dimasukkan.');
+      return;
+    }
+    if (existingEmails.some((em) => em.toLowerCase() === email.trim().toLowerCase())) {
+      setError('Email tersebut sudah terdaftar di sistem. Silakan gunakan halaman Login.');
+      return;
+    }
+
+    onRegisterSuccess({
+      namaInstansi: namaInstansi.trim(),
+      kontakPerson: kontakPerson.trim(),
+      email: email.trim(),
+      telepon: telepon.trim(),
+      alamat: alamat.trim() || 'Surabaya, Jawa Timur',
+      password
+    });
+  };
+
+  return (
+    <div className="min-h-[82vh] flex items-center justify-center p-4 font-sans">
+      <div className="max-w-lg w-full">
+        <button
+          onClick={onBackToPublic}
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-[#1A3C5E] mb-4 cursor-pointer transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Beranda Publik
+        </button>
+
+        <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200">
+          <div className="text-center mb-6">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-[#1A3C5E] text-amber-400 flex items-center justify-center shadow-md mb-3">
+              <UserPlus className="w-7 h-7" />
+            </div>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-[10px] font-bold uppercase tracking-wider">
+              <Building2 className="w-3 h-3" /> Registrasi Mitra External / Client
+            </span>
+            <h2 className="text-xl font-black text-[#1A3C5E] mt-2">Buat Akun Instansi Mitra</h2>
+            <p className="text-xs text-slate-500 mt-1">
+              Daftarkan instansi atau perusahaan Anda untuk mengajukan penugasan resmi Duta Wisata Cak &amp; Ning Surabaya.
+            </p>
+          </div>
+
+          {error && (
+            <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">Nama Instansi / Perusahaan *</label>
+              <input
+                type="text"
+                required
+                placeholder="Contoh: PT Grand City Mall Surabaya / Dinas Pariwisata"
+                value={namaInstansi}
+                onChange={(e) => setNamaInstansi(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1A3C5E]"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">Kontak Person (PIC) *</label>
+              <input
+                type="text"
+                required
+                placeholder="Contoh: Ibu Sarah Kusuma, S.I.Kom"
+                value={kontakPerson}
+                onChange={(e) => setKontakPerson(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1A3C5E]"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Email Resmi *</label>
+                <input
+                  type="email"
+                  required
+                  placeholder="event@instansi.go.id"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1A3C5E]"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">No. Telepon / WhatsApp *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="0812-3456-7890"
+                  value={telepon}
+                  onChange={(e) => setTelepon(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono focus:outline-none focus:border-[#1A3C5E]"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">Alamat Sekretariat / Kantor (Opsional)</label>
+              <input
+                type="text"
+                placeholder="Jl. Gubeng Pojok No. 1, Surabaya"
+                value={alamat}
+                onChange={(e) => setAlamat(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1A3C5E]"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Password *</label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    placeholder="Minimal 6 karakter"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full px-3.5 py-2.5 pr-9 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1A3C5E]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Konfirmasi Password *</label>
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  placeholder="Ulangi password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1A3C5E]"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full bg-[#1A3C5E] hover:bg-slate-900 text-white font-bold py-3 px-4 rounded-xl shadow-md transition-all text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer mt-2"
+            >
+              <CheckCircle2 className="w-4 h-4 text-amber-400" />
+              Daftarkan Akun &amp; Masuk
+            </button>
+          </form>
+
+          <div className="mt-5 pt-4 border-t border-slate-100 text-center">
+            <p className="text-xs text-slate-600">
+              Sudah memiliki akun?{' '}
+              <button
+                type="button"
+                onClick={onBackToLogin}
+                className="font-bold text-[#1A3C5E] hover:text-amber-700 underline cursor-pointer"
+              >
+                Masuk ke Sistem
+              </button>
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -312,6 +559,12 @@ export function ProfileScreen({ user, onSaveProfile, onBackToDashboard }: Profil
   const [nama, setNama] = useState(user.nama);
   const [email, setEmail] = useState(user.email);
   const [telepon, setTelepon] = useState(user.telepon);
+  const [fotoPreview, setFotoPreview] = useState<string>(
+    user.foto && (user.foto.startsWith('data:') || user.foto.startsWith('http') || user.foto.startsWith('blob:'))
+      ? user.foto
+      : ''
+  );
+  const [fotoFileName, setFotoFileName] = useState<string>('');
   const [spesialisasi, setSpesialisasi] = useState(user.spesialisasi || 'Protokoler & Public Speaking');
   const [bio, setBio] = useState(user.bio || 'Duta Wisata Cak & Ning Surabaya aktif mempromosikan pariwisata Kota Pahlawan.');
   const [portofolioLink, setPortofolioLink] = useState(user.portofolioLink || 'https://instagram.com/cakningsby');
@@ -320,6 +573,19 @@ export function ProfileScreen({ user, onSaveProfile, onBackToDashboard }: Profil
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isSaved, setIsSaved] = useState(false);
   const [passwordError, setPasswordError] = useState('');
+
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setFotoFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setFotoPreview(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -335,6 +601,7 @@ export function ProfileScreen({ user, onSaveProfile, onBackToDashboard }: Profil
       nama,
       email,
       telepon,
+      foto: fotoPreview || user.foto,
       spesialisasi,
       bio,
       portofolioLink
@@ -402,11 +669,27 @@ export function ProfileScreen({ user, onSaveProfile, onBackToDashboard }: Profil
           </h3>
 
           <div className="flex flex-col sm:flex-row gap-6 items-start">
-            <div className="flex flex-col items-center gap-2">
-              <div className="w-24 h-24 rounded-2xl bg-gradient-to-tr from-[#1A3C5E] to-blue-600 text-white flex items-center justify-center font-black text-2xl shadow-md border-2 border-amber-400/40">
-                {nama.split(' ').map(n => n[0]).slice(0, 2).join('')}
+            <div className="flex flex-col items-center gap-2.5 shrink-0">
+              <div className="relative w-24 h-24 rounded-2xl bg-gradient-to-tr from-[#1A3C5E] to-blue-600 text-white flex items-center justify-center font-black text-2xl shadow-md border-2 border-amber-400/50 overflow-hidden">
+                {fotoPreview ? (
+                  <img src={fotoPreview} alt={nama} className="w-full h-full object-cover" />
+                ) : (
+                  nama.split(' ').map(n => n[0]).slice(0, 2).join('')
+                )}
               </div>
-              <span className="text-[10px] text-slate-400 font-mono">Inisial Sistem</span>
+              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#1A3C5E] font-bold text-[11px] cursor-pointer transition-colors border border-slate-200">
+                <Camera className="w-3.5 h-3.5" />
+                <span>Upload Foto</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoChange}
+                  className="hidden"
+                />
+              </label>
+              <span className="text-[10px] text-slate-400 font-mono max-w-[110px] truncate text-center">
+                {fotoFileName || (fotoPreview ? 'Foto tersimpan' : 'JPG / PNG maks 2MB')}
+              </span>
             </div>
 
             <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">

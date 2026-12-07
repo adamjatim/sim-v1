@@ -48,7 +48,12 @@ import {
 import { BendaharaDashboard, BendaharaPaymentList } from './components/BendaharaScreens';
 import { KetuaUmumScreen } from './components/KetuaUmumScreen';
 import LofiLayoutGuideScreen from './components/LofiLayoutGuideScreen';
-import { LoginScreen, ProfileScreen, NotificationScreen } from './components/CommonScreens';
+import { 
+  ExternalDashboard, 
+  ExternalAjukanKegiatan, 
+  ExternalStatusPengajuan 
+} from './components/ExternalScreens';
+import { LoginScreen, RegisterExternalScreen, ProfileScreen, NotificationScreen } from './components/CommonScreens';
 import { DeleteConfirmModal } from './components/DeleteConfirmModal';
 import { LogoutConfirmModal } from './components/LogoutConfirmModal';
 
@@ -81,7 +86,13 @@ import {
   LogOut,
   ExternalLink,
   UserCheck,
-  User as UserIcon
+  User as UserIcon,
+  LayoutDashboard,
+  PlusCircle,
+  ClipboardList,
+  PanelLeftClose,
+  PanelLeftOpen,
+  UserPlus
 } from 'lucide-react';
 
 export default function App() {
@@ -102,6 +113,7 @@ export default function App() {
   // Roles: 'Guest' | 'Humas' | 'SDM' | 'Talent' | 'Bendahara' | 'Ketua Umum'
   // ============================================================================
   const [currentRole, setCurrentRole] = useState<Role>('Guest');
+  const [loggedInUserId, setLoggedInUserId] = useState<string | null>(null);
   const [currentScreen, setCurrentScreen] = useState<string>('GUEST_HOME');
   const [selectedPenugasanId, setSelectedPenugasanId] = useState<string>('p1');
   const [selectedGuestTalentId, setSelectedGuestTalentId] = useState<string | null>(null);
@@ -116,8 +128,19 @@ export default function App() {
   const [showResetSuccessToast, setShowResetSuccessToast] = useState<boolean>(false);
 
   // Active Personas & Notifications
-  const currentActiveUser = users.find(u => u.peran === currentRole) || users[0];
-  const currentTalent = users.find(u => u.id === 'u4') || users.find(u => u.peran === 'Talent') || users[0];
+  const currentActiveUser =
+    (loggedInUserId ? users.find(u => u.id === loggedInUserId && u.peran === currentRole) : undefined) ||
+    users.find(u => u.peran === currentRole) ||
+    users[0];
+  const currentTalent =
+    (currentRole === 'Talent' && loggedInUserId ? users.find(u => u.id === loggedInUserId) : undefined) ||
+    users.find(u => u.id === 'u4') ||
+    users.find(u => u.peran === 'Talent') ||
+    users[0];
+  const currentExternalUser =
+    (currentRole === 'External' && loggedInUserId ? users.find(u => u.id === loggedInUserId) : undefined) ||
+    users.find(u => u.peran === 'External') ||
+    users[0];
   const ketumUser = users.find(u => u.peran === 'Ketua Umum') || users[0];
 
   const unreadNotificationsCount = notifications.filter(
@@ -126,6 +149,9 @@ export default function App() {
 
   // Helper to switch role & screen together
   const jumpToScreen = (role: Role, screenId: string) => {
+    if (role !== currentRole) {
+      setLoggedInUserId(null);
+    }
     setCurrentRole(role);
     setCurrentScreen(screenId);
     setIsPrototypeDropdownOpen(false);
@@ -134,10 +160,11 @@ export default function App() {
 
   const getDefaultScreenForRole = (role: Role): string => {
     switch (role) {
-      case 'Humas': return 'HUMAS_CLIENTS';
-      case 'SDM': return 'SDM_USER_MANAGEMENT';
-      case 'Talent': return 'TALENT_ASSIGNMENTS';
-      case 'Bendahara': return 'BENDAHARA_PAYMENT_LIST';
+      case 'External': return 'EXTERNAL_DASHBOARD';
+      case 'Humas': return 'HUMAS_DASHBOARD';
+      case 'SDM': return 'SDM_DASHBOARD';
+      case 'Talent': return 'TALENT_DASHBOARD';
+      case 'Bendahara': return 'BENDAHARA_DASHBOARD';
       case 'Ketua Umum': return 'KETUM_MONITORING';
       default: return 'GUEST_HOME';
     }
@@ -145,16 +172,123 @@ export default function App() {
 
   const handleLogout = () => {
     setIsProfileDropdownOpen(false);
+    setLoggedInUserId(null);
     setCurrentRole('Guest');
     setLogoutMessage('Anda telah berhasil keluar dari akun paguyuban.');
     setCurrentScreen('LOGIN');
   };
 
   const handleLoginSuccess = (user: User) => {
+    setLoggedInUserId(user.id);
     setCurrentRole(user.peran);
     setLogoutMessage('');
     const targetScreen = getDefaultScreenForRole(user.peran);
     setCurrentScreen(targetScreen);
+  };
+
+  const handleRegisterExternal = (data: {
+    namaInstansi: string;
+    kontakPerson: string;
+    email: string;
+    telepon: string;
+    alamat: string;
+    password: string;
+  }) => {
+    const newUserId = 'u_ext_' + Date.now();
+    const newUsername =
+      'client_' +
+      data.namaInstansi
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_|_$/g, '')
+        .slice(0, 18);
+
+    const newUser: User = {
+      id: newUserId,
+      username: newUsername || `client_${Date.now().toString().slice(-4)}`,
+      nama: data.kontakPerson,
+      namaInstansi: data.namaInstansi,
+      email: data.email,
+      peran: 'External',
+      status: 'Aktif',
+      telepon: data.telepon
+    };
+
+    const newClient: Client = {
+      id: 'c_' + Date.now(),
+      namaInstansi: data.namaInstansi,
+      kontakPerson: data.kontakPerson,
+      telepon: data.telepon,
+      email: data.email,
+      alamat: data.alamat || 'Surabaya, Jawa Timur',
+      status: 'Aktif',
+      catatanInteraksi: [`Mendaftar akun External pada ${new Date().toISOString().split('T')[0]}.`]
+    };
+
+    setUsers(prev => [...prev, newUser]);
+    setClients(prev => [newClient, ...prev]);
+    setNotifications(prev => [
+      {
+        id: 'notif_' + Date.now(),
+        penerimaRole: 'Humas',
+        tipe: 'info',
+        pesan: `Mitra External baru "${data.namaInstansi}" (${data.kontakPerson}) telah mendaftar akun.`,
+        tanggal: new Date().toISOString().split('T')[0],
+        dibaca: false
+      },
+      ...prev
+    ]);
+    setLoggedInUserId(newUser.id);
+    setCurrentRole('External');
+    setLogoutMessage('');
+    setCurrentScreen('EXTERNAL_DASHBOARD');
+  };
+
+  const handleApprovePengajuan = (id: string) => {
+    const target = pengajuanList.find(p => p.id === id);
+    setPengajuanList(prev =>
+      prev.map(item =>
+        item.id === id ? { ...item, status: 'Disetujui', alasanPenolakan: undefined } : item
+      )
+    );
+    if (target) {
+      setKegiatanList(prev => {
+        const exists = prev.some(
+          k => k.namaKegiatan.toLowerCase() === target.namaKegiatan.toLowerCase() && k.tanggal === target.tanggal
+        );
+        if (exists) return prev;
+        return [
+          {
+            id: 'k_ext_' + Date.now(),
+            namaKegiatan: target.namaKegiatan,
+            tanggal: target.tanggal,
+            lokasi: target.lokasi || 'Surabaya, Jawa Timur',
+            status: 'Butuh Plotting',
+            deskripsi: target.keterangan || target.jenisAcara || `Pengajuan kegiatan dari ${target.client} yang telah disetujui Humas.`
+          },
+          ...prev
+        ];
+      });
+      setNotifications(prev => [
+        {
+          id: 'notif_' + Date.now(),
+          penerimaRole: 'SDM',
+          tipe: 'info',
+          pesan: `Pengajuan "${target.namaKegiatan}" dari ${target.client} telah disetujui Humas dan siap diplotting talent.`,
+          tanggal: new Date().toISOString().split('T')[0],
+          dibaca: false
+        },
+        ...prev
+      ]);
+    }
+  };
+
+  const handleRejectPengajuan = (id: string, alasan: string) => {
+    setPengajuanList(prev =>
+      prev.map(item =>
+        item.id === id ? { ...item, status: 'Ditolak', alasanPenolakan: alasan } : item
+      )
+    );
   };
 
   // Reset Data Handler
@@ -368,8 +502,25 @@ export default function App() {
             </button>
           </nav>
 
-          {/* Quick Internal Entry Shortcut & Login */}
+          {/* Quick Registration & Login */}
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                setLogoutMessage('');
+                setCurrentRole('Guest');
+                setCurrentScreen('GUEST_REGISTER');
+              }}
+              className={`font-bold px-3.5 py-2 rounded-xl text-xs shadow-xs transition-all flex items-center gap-1.5 cursor-pointer ${
+                currentScreen === 'GUEST_REGISTER'
+                  ? 'bg-amber-500 text-slate-900 ring-2 ring-[#1A3C5E]'
+                  : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300'
+              }`}
+              title="Registrasi Akun External / Client"
+            >
+              <UserPlus className="w-3.5 h-3.5 text-amber-600" />
+              <span className="hidden sm:inline">Daftar Client</span>
+            </button>
+
             <button
               onClick={() => {
                 setLogoutMessage('');
@@ -379,18 +530,10 @@ export default function App() {
               className={`font-bold px-3.5 py-2 rounded-xl text-xs shadow-xs transition-all flex items-center gap-1.5 cursor-pointer ${
                 currentScreen === 'LOGIN'
                   ? 'bg-[#1A3C5E] text-white ring-2 ring-amber-400'
-                  : 'bg-white hover:bg-slate-100 text-[#1A3C5E] border border-slate-300'
+                  : 'bg-[#1A3C5E] hover:bg-slate-900 text-white'
               }`}
             >
-              <Lock className="w-3.5 h-3.5 text-amber-500" /> Masuk ke Sistem
-            </button>
-
-            <button
-              onClick={() => jumpToScreen('SDM', 'SDM_USER_MANAGEMENT')}
-              className="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-3.5 py-2 rounded-xl text-xs shadow-xs transition-all flex items-center gap-1.5 cursor-pointer hidden sm:flex"
-              title="Akses Cepat Pengurus SDM"
-            >
-              <Sparkles className="w-3.5 h-3.5" /> Portal Internal
+              <Lock className="w-3.5 h-3.5 text-amber-400" /> Masuk
             </button>
           </div>
         </div>
@@ -399,123 +542,160 @@ export default function App() {
   };
 
   // ============================================================================
-  // RENDER INTERNAL SIDEBAR (KHUSUS ROLE INTERNAL: HUMAS, SDM, TALENT, BENDAHARA, KETUA UMUM)
-  // Sidebar isinya HANYA menu untuk peran tersebut (Dashboard ditiadakan di Iterasi 1)
+  // RENDER COLLAPSIBLE DRAWER / MINI SIDEBAR (EXTERNAL, HUMAS, SDM, TALENT, BENDAHARA, KETUA UMUM)
+  // Saat diperkecil (collapsed), drawer menyusut menjadi mini icon sidebar (w-[72px]) di desktop
   // ============================================================================
   const renderInternalSidebar = () => {
-    const NavItem = ({ screenId, label, icon: Icon }: { screenId: string; label: string; icon: any }) => {
+    const NavItem = ({ screenId, label, icon: Icon }: { screenId: string; label: string; icon: React.ComponentType<{ className?: string }> }) => {
       const isActive = currentScreen === screenId;
       return (
         <button
           onClick={() => setCurrentScreen(screenId)}
-          className={`w-full text-left py-2.5 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between transition-all cursor-pointer ${
+          className={`w-full py-2.5 rounded-xl text-xs font-semibold flex items-center transition-all cursor-pointer ${
+            isSidebarOpen ? 'px-3.5 justify-between text-left' : 'px-0 justify-center'
+          } ${
             isActive 
               ? 'bg-[#1A3C5E] text-white shadow-sm font-bold' 
               : 'text-slate-600 hover:bg-slate-100 hover:text-[#1A3C5E]'
           }`}
           title={label}
         >
-          <div className="flex items-center gap-3 truncate">
+          <div className={`flex items-center ${isSidebarOpen ? 'gap-3 truncate' : 'justify-center'}`}>
             <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-amber-400' : 'text-slate-400'}`} />
-            <span className="truncate">{label}</span>
+            {isSidebarOpen && <span className="truncate">{label}</span>}
           </div>
-          {isActive && <ChevronRight className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+          {isSidebarOpen && isActive && <ChevronRight className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
         </button>
       );
     };
 
+    const roleLabel =
+      currentRole === 'External' ? 'External / Client' :
+      currentRole === 'SDM' ? 'Sie SDM & Diklat' :
+      currentRole === 'Humas' ? 'Sie Humas & Relasi' :
+      currentRole === 'Talent' ? 'Talent Duta Wisata' :
+      currentRole === 'Bendahara' ? 'Bendahara Keuangan' :
+      'Ketua Umum';
+
     return (
       <aside 
         className={`${
-          isSidebarOpen ? 'w-64' : 'w-0 -translate-x-full'
-        } transition-all duration-200 ease-in-out shrink-0 bg-white border-r border-slate-200 flex flex-col justify-between overflow-y-auto z-30`}
+          isSidebarOpen
+            ? 'w-64 translate-x-0'
+            : 'w-0 -translate-x-full md:translate-x-0 md:w-[72px]'
+        } transition-all duration-200 ease-in-out shrink-0 bg-white border-r border-slate-200 flex flex-col justify-between overflow-x-hidden overflow-y-auto z-30`}
       >
-        <div className="p-4 space-y-6">
-          {/* Header Role Identifier */}
-          {/* <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block font-mono">
-              PERAN AKTIF SAAT INI
-            </span>
-            <div className="flex items-center gap-2 mt-1">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
-              <strong className="text-xs text-[#1A3C5E] font-bold">
-                {currentRole === 'SDM' ? 'Sie SDM & Diklat' :
-                 currentRole === 'Humas' ? 'Sie Humas & Relasi' :
-                 currentRole === 'Talent' ? 'Talent Duta Wisata' :
-                 currentRole === 'Bendahara' ? 'Bendahara Keuangan' :
-                 'Ketua Umum'}
-              </strong>
+        <div className={`${isSidebarOpen ? 'p-4' : 'p-2.5'} space-y-5`}>
+          {/* Compact Role Pill when expanded */}
+          {isSidebarOpen ? (
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block font-mono">
+                Area Aktif
+              </span>
+              <div className="flex items-center gap-2 mt-1">
+                <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+                <strong className="text-xs text-[#1A3C5E] font-bold truncate">{roleLabel}</strong>
+              </div>
             </div>
-          </div> */}
+          ) : (
+            <div
+              className="w-10 h-10 mx-auto rounded-xl bg-[#1A3C5E]/10 text-[#1A3C5E] flex items-center justify-center font-black text-[10px] font-mono border border-[#1A3C5E]/20"
+              title={`Area Aktif: ${roleLabel}`}
+            >
+              {currentRole.slice(0, 3).toUpperCase()}
+            </div>
+          )}
 
-          {/* MENUS STRICTLY FOR CURRENT ROLE (ITERASI 1: LANGSUNG KE MODUL OPERASIONAL) */}
+          {/* MENUS STRICTLY FOR CURRENT ROLE */}
           <nav className="space-y-1">
-            {/* HUMAS: Client | Sponsor | Pengajuan Penugasan | Lihat Talent */}
-            {currentRole === 'Humas' && (
+            {/* EXTERNAL / CLIENT */}
+            {currentRole === 'External' && (
               <>
-                <NavItem screenId="HUMAS_CLIENTS" label="Client Mitra" icon={Building2} />
-                <NavItem screenId="HUMAS_SPONSORS" label="Sponsor" icon={Handshake} />
-                <NavItem screenId="HUMAS_PENGAJUAN" label="Pengajuan Penugasan" icon={Calendar} />
-                <NavItem screenId="HUMAS_TALENT_INFO" label="Lihat Talent" icon={Users} />
+                <NavItem screenId="EXTERNAL_DASHBOARD" label="Dashboard" icon={LayoutDashboard} />
+                <NavItem screenId="EXTERNAL_AJUKAN" label="Ajukan Kegiatan" icon={PlusCircle} />
+                <NavItem screenId="EXTERNAL_STATUS" label="Status Pengajuan" icon={ClipboardList} />
               </>
             )}
 
-            {/* SDM: Manajemen User | Daftar Talent | Penugasan | Validasi Laporan */}
+            {/* HUMAS */}
+            {currentRole === 'Humas' && (
+              <>
+                <NavItem screenId="HUMAS_DASHBOARD" label="Dashboard" icon={LayoutDashboard} />
+                <NavItem screenId="HUMAS_PENGAJUAN" label="Validasi Pengajuan" icon={Calendar} />
+                <NavItem screenId="HUMAS_CLIENTS" label="Lihat Data Client" icon={Building2} />
+                <NavItem screenId="HUMAS_SPONSORS" label="Kelola Sponsor" icon={Handshake} />
+                <NavItem screenId="HUMAS_TALENT_INFO" label="Lihat Informasi Talent" icon={Users} />
+              </>
+            )}
+
+            {/* SDM (DIKLAT) */}
             {currentRole === 'SDM' && (
               <>
+                <NavItem screenId="SDM_DASHBOARD" label="Dashboard" icon={LayoutDashboard} />
                 <NavItem screenId="SDM_USER_MANAGEMENT" label="Manajemen User" icon={UserCheck} />
-                <NavItem screenId="SDM_TALENT_LIST" label="Daftar Talent" icon={Users} />
-                <NavItem screenId="SDM_PENUGASAN_MGMT" label="Penugasan" icon={Calendar} />
+                <NavItem screenId="SDM_TALENT_LIST" label="Kelola Status Talent" icon={Users} />
+                <NavItem screenId="SDM_PENUGASAN_MGMT" label="Plotting Talent" icon={Calendar} />
                 <NavItem screenId="SDM_VALIDATION_MGMT" label="Validasi Laporan" icon={ShieldCheck} />
               </>
             )}
 
-            {/* TALENT: Penugasan Saya | Riwayat | Rating & Profil */}
+            {/* TALENT */}
             {currentRole === 'Talent' && (
               <>
+                <NavItem screenId="TALENT_DASHBOARD" label="Dashboard" icon={LayoutDashboard} />
                 <NavItem screenId="TALENT_ASSIGNMENTS" label="Penugasan Saya" icon={Calendar} />
                 <NavItem screenId="TALENT_HISTORY" label="Riwayat" icon={History} />
-                <NavItem screenId="TALENT_RATING_PROFILE" label="Rating & Profil" icon={Star} />
+                <NavItem screenId="TALENT_RATING_PROFILE" label="Profil & Portofolio" icon={Star} />
               </>
             )}
 
-            {/* BENDAHARA: Daftar Pembayaran */}
+            {/* BENDAHARA */}
             {currentRole === 'Bendahara' && (
               <>
-                <NavItem screenId="BENDAHARA_PAYMENT_LIST" label="Daftar Pembayaran" icon={CreditCard} />
+                <NavItem screenId="BENDAHARA_DASHBOARD" label="Dashboard" icon={LayoutDashboard} />
+                <NavItem screenId="BENDAHARA_PAYMENT_LIST" label="Kelola Pembayaran" icon={CreditCard} />
               </>
             )}
 
-            {/* KETUA UMUM: Pengawasan Agenda & Kegiatan */}
+            {/* KETUA UMUM */}
             {currentRole === 'Ketua Umum' && (
               <>
-                <NavItem screenId="KETUM_MONITORING" label="Pengawasan Agenda & Kegiatan" icon={Award} />
+                <NavItem screenId="KETUM_MONITORING" label="Pengawasan Agenda" icon={Award} />
               </>
             )}
           </nav>
         </div>
 
-        {/* Sidebar Footer */}
-        <div className="p-4 border-t border-slate-200 bg-slate-50 space-y-2.5">
-          {/* <button
-            onClick={() => setIsLogoutModalOpen(true)}
-            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 font-bold text-xs cursor-pointer transition-colors shadow-2xs"
-            title="Keluar dari sesi akun saat ini"
+        {/* Sidebar Footer & Collapse Toggle */}
+        <div className={`${isSidebarOpen ? 'p-4' : 'p-2.5'} border-t border-slate-200 bg-slate-50 space-y-2.5`}>
+          <button
+            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+            className={`w-full flex items-center ${isSidebarOpen ? 'justify-center gap-2 px-3' : 'justify-center px-0'} py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 font-semibold text-[11px] cursor-pointer transition-colors`}
+            title={isSidebarOpen ? 'Perkecil Drawer jadi Sidebar Ikon' : 'Perbesar Sidebar'}
           >
-            <LogOut className="w-3.5 h-3.5 text-rose-500" />
-            <span>Keluar Akun</span>
-          </button> */}
-          <div className="text-center pt-0.5">
-            <p className="text-[10px] text-slate-400 font-mono">&copy; 2026 Cak & Ning Surabaya</p>
-            <p className="text-[9px] text-[#1A3C5E] font-bold mt-0.5">Paguyuban Duta Wisata</p>
-          </div>
+            {isSidebarOpen ? (
+              <>
+                <PanelLeftClose className="w-3.5 h-3.5 text-slate-500" />
+                <span>Perkecil Menu</span>
+              </>
+            ) : (
+              <PanelLeftOpen className="w-4 h-4 text-[#1A3C5E]" />
+            )}
+          </button>
+
+          {isSidebarOpen && (
+            <div className="text-center pt-0.5">
+              <p className="text-[10px] text-slate-400 font-mono">&copy; 2026 Cak & Ning Surabaya</p>
+              <p className="text-[9px] text-[#1A3C5E] font-bold mt-0.5">Paguyuban Duta Wisata</p>
+            </div>
+          )}
         </div>
       </aside>
     );
   };
 
   // ============================================================================
-  // RENDER INTERNAL TOP BAR (FOR INTERNAL WORKSPACE)
+  // RENDER INTERNAL TOP BAR (FOR INTERNAL & EXTERNAL AUTHENTICATED WORKSPACE)
   // ============================================================================
   const renderInternalTopBar = () => {
     return (
@@ -526,9 +706,9 @@ export default function App() {
             <button
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
               className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer"
-              title={isSidebarOpen ? "Tutup Sidebar" : "Buka Sidebar"}
+              title={isSidebarOpen ? 'Perkecil Drawer ke Sidebar' : 'Perbesar Drawer'}
             >
-              {isSidebarOpen ? <ChevronLeft className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {isSidebarOpen ? <PanelLeftClose className="w-5 h-5" /> : <PanelLeftOpen className="w-5 h-5" />}
             </button>
 
             <div className="flex items-center gap-2.5">
@@ -574,9 +754,17 @@ export default function App() {
                 </div>
 
                 <div className="relative">
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#1A3C5E] to-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-inner">
-                    {currentActiveUser.nama.split(' ').map(n => n[0]).slice(0, 2).join('')}
-                  </div>
+                  {currentActiveUser.foto ? (
+                    <img
+                      src={currentActiveUser.foto}
+                      alt={currentActiveUser.nama}
+                      className="w-8 h-8 rounded-full object-cover border border-slate-200"
+                    />
+                  ) : (
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#1A3C5E] to-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-inner">
+                      {currentActiveUser.nama.split(' ').map(n => n[0]).slice(0, 2).join('')}
+                    </div>
+                  )}
                   {unreadNotificationsCount > 0 && (
                     <span className="absolute -top-1 -right-1 w-4 h-4 bg-rose-500 text-white text-[9px] font-black rounded-full flex items-center justify-center ring-2 ring-white animate-pulse">
                       {unreadNotificationsCount}
@@ -598,9 +786,17 @@ export default function App() {
                   <div className="absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-2xl border border-slate-200 z-50 py-2 animate-fadeIn font-sans">
                     {/* User Info Header */}
                     <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3 bg-slate-50/80">
-                      <div className="w-10 h-10 rounded-xl bg-[#1A3C5E] text-amber-400 font-black flex items-center justify-center text-sm shadow-xs border border-amber-400/40">
-                        {currentActiveUser.nama.split(' ').map(n => n[0]).slice(0, 2).join('')}
-                      </div>
+                      {currentActiveUser.foto ? (
+                        <img
+                          src={currentActiveUser.foto}
+                          alt={currentActiveUser.nama}
+                          className="w-10 h-10 rounded-xl object-cover border border-amber-400/40 shrink-0"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-xl bg-[#1A3C5E] text-amber-400 font-black flex items-center justify-center text-sm shadow-xs border border-amber-400/40 shrink-0">
+                          {currentActiveUser.nama.split(' ').map(n => n[0]).slice(0, 2).join('')}
+                        </div>
+                      )}
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-bold text-slate-800 truncate">{currentActiveUser.nama}</p>
                         <p className="text-[10px] text-slate-400 truncate font-mono">{currentActiveUser.email}</p>
@@ -661,7 +857,16 @@ export default function App() {
                         <button
                           onClick={() => {
                             setIsProfileDropdownOpen(false);
-                            jumpToScreen('SDM', 'SDM_USER_MANAGEMENT');
+                            jumpToScreen('External', 'EXTERNAL_DASHBOARD');
+                          }}
+                          className={`col-span-2 p-1.5 rounded-lg border text-left cursor-pointer transition-colors font-medium ${currentRole === 'External' ? 'bg-sky-50 border-sky-300 text-sky-800 font-bold' : 'hover:bg-slate-50 border-slate-200'}`}
+                        >
+                          External / Client (Pengajuan)
+                        </button>
+                        <button
+                          onClick={() => {
+                            setIsProfileDropdownOpen(false);
+                            jumpToScreen('SDM', 'SDM_DASHBOARD');
                           }}
                           className={`p-1.5 rounded-lg border text-left cursor-pointer transition-colors font-medium ${currentRole === 'SDM' ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-bold' : 'hover:bg-slate-50 border-slate-200'}`}
                         >
@@ -670,7 +875,7 @@ export default function App() {
                         <button
                           onClick={() => {
                             setIsProfileDropdownOpen(false);
-                            jumpToScreen('Humas', 'HUMAS_CLIENTS');
+                            jumpToScreen('Humas', 'HUMAS_DASHBOARD');
                           }}
                           className={`p-1.5 rounded-lg border text-left cursor-pointer transition-colors font-medium ${currentRole === 'Humas' ? 'bg-amber-50 border-amber-300 text-amber-800 font-bold' : 'hover:bg-slate-50 border-slate-200'}`}
                         >
@@ -679,7 +884,7 @@ export default function App() {
                         <button
                           onClick={() => {
                             setIsProfileDropdownOpen(false);
-                            jumpToScreen('Talent', 'TALENT_ASSIGNMENTS');
+                            jumpToScreen('Talent', 'TALENT_DASHBOARD');
                           }}
                           className={`p-1.5 rounded-lg border text-left cursor-pointer transition-colors font-medium ${currentRole === 'Talent' ? 'bg-purple-50 border-purple-300 text-purple-800 font-bold' : 'hover:bg-slate-50 border-slate-200'}`}
                         >
@@ -688,7 +893,7 @@ export default function App() {
                         <button
                           onClick={() => {
                             setIsProfileDropdownOpen(false);
-                            jumpToScreen('Bendahara', 'BENDAHARA_PAYMENT_LIST');
+                            jumpToScreen('Bendahara', 'BENDAHARA_DASHBOARD');
                           }}
                           className={`p-1.5 rounded-lg border text-left cursor-pointer transition-colors font-medium ${currentRole === 'Bendahara' ? 'bg-indigo-50 border-indigo-300 text-indigo-800 font-bold' : 'hover:bg-slate-50 border-slate-200'}`}
                         >
@@ -739,6 +944,62 @@ export default function App() {
       );
     }
 
+    if (currentScreen === 'GUEST_REGISTER') {
+      return (
+        <RegisterExternalScreen
+          onRegisterSuccess={handleRegisterExternal}
+          onBackToLogin={() => setCurrentScreen('LOGIN')}
+          onBackToPublic={() => {
+            setCurrentRole('Guest');
+            setCurrentScreen('GUEST_HOME');
+          }}
+          existingEmails={users.map(u => u.email)}
+        />
+      );
+    }
+
+    // A2. EXTERNAL / CLIENT AREA (AUTH)
+    if (currentScreen === 'EXTERNAL_DASHBOARD') {
+      return (
+        <ExternalDashboard
+          user={currentExternalUser}
+          pengajuanList={pengajuanList}
+          onNavigateToScreen={setCurrentScreen}
+        />
+      );
+    }
+    if (currentScreen === 'EXTERNAL_AJUKAN') {
+      return (
+        <ExternalAjukanKegiatan
+          user={currentExternalUser}
+          onSubmitPengajuan={(p) => {
+            setPengajuanList(prev => [p, ...prev]);
+            setNotifications(prev => [
+              {
+                id: 'notif_' + Date.now(),
+                penerimaRole: 'Humas',
+                tipe: 'info',
+                pesan: `Pengajuan kegiatan baru "${p.namaKegiatan}" dari ${p.client} menunggu validasi Humas.`,
+                tanggal: new Date().toISOString().split('T')[0],
+                dibaca: false
+              },
+              ...prev
+            ]);
+          }}
+          onNavigateToStatus={() => setCurrentScreen('EXTERNAL_STATUS')}
+        />
+      );
+    }
+    if (currentScreen === 'EXTERNAL_STATUS') {
+      return (
+        <ExternalStatusPengajuan
+          user={currentExternalUser}
+          pengajuanList={pengajuanList}
+          onNavigateToAjukan={() => setCurrentScreen('EXTERNAL_AJUKAN')}
+        />
+      );
+    }
+
     // B. HUMAS AREA
     if (currentScreen === 'HUMAS_DASHBOARD') {
       return (
@@ -754,9 +1015,6 @@ export default function App() {
       return (
         <HumasClients
           clients={clients}
-          onAddClient={(c) => setClients(prev => [...prev, c])}
-          onUpdateClient={(c) => setClients(prev => prev.map(item => item.id === c.id ? c : item))}
-          onDeleteClient={(id) => setClients(prev => prev.filter(c => c.id !== id))}
         />
       );
     }
@@ -778,6 +1036,8 @@ export default function App() {
           onAddPengajuan={(p) => setPengajuanList(prev => [...prev, p])}
           onUpdatePengajuan={(p) => setPengajuanList(prev => prev.map(item => item.id === p.id ? p : item))}
           onCancelPengajuan={(id) => setPengajuanList(prev => prev.map(item => item.id === id ? { ...item, status: 'Dibatalkan' } : item))}
+          onApprovePengajuan={handleApprovePengajuan}
+          onRejectPengajuan={handleRejectPengajuan}
         />
       );
     }
@@ -818,6 +1078,15 @@ export default function App() {
           talents={users}
           penugasanList={penugasanList}
           onNavigateToScreen={setCurrentScreen}
+          onToggleTalentStatus={(userId) =>
+            setUsers(prev =>
+              prev.map(u =>
+                u.id === userId
+                  ? { ...u, status: u.status === 'Aktif' ? 'Nonaktif' : 'Aktif' }
+                  : u
+              )
+            )
+          }
         />
       );
     }
@@ -980,6 +1249,10 @@ export default function App() {
             setCurrentRole('Guest');
             setCurrentScreen('GUEST_HOME');
           }}
+          onNavigateToRegister={() => {
+            setCurrentRole('Guest');
+            setCurrentScreen('GUEST_REGISTER');
+          }}
           logoutMessage={logoutMessage}
         />
       );
@@ -1032,7 +1305,7 @@ export default function App() {
 
         {/* Content Pane */}
         <main className={`flex-1 overflow-y-auto ${
-          currentScreen === 'LOGIN'
+          currentScreen === 'LOGIN' || currentScreen === 'GUEST_REGISTER'
             ? 'p-0 w-full'
             : isGuestMode
             ? 'p-6 md:p-10 max-w-7xl mx-auto w-full'
@@ -1070,25 +1343,23 @@ export default function App() {
             </div>
 
             <div className="space-y-3 max-h-[70vh] overflow-y-auto pr-1">
-              {/* INFO NOTICE: DASHBOARD ITERASI 2 */}
-              <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[10px] leading-snug">
-                <strong>📌 Iterasi 1 (Halaman Operasional):</strong> Dashboard per peran ditiadakan pada iterasi ini dan dialihkan ke Iterasi 2. Masing-masing peran langsung membuka modul operasional utama.
-              </div>
-
               {/* 0. AUTH & AKUN */}
               <div className="p-2.5 rounded-xl bg-slate-100 border border-slate-300 space-y-1.5">
                 <span className="text-[10px] font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-slate-700" /> Autentikasi & Akun
                 </span>
-                <div className="grid grid-cols-3 gap-1 text-[11px]">
+                <div className="grid grid-cols-2 gap-1 text-[11px]">
                   <button onClick={() => jumpToScreen('Guest', 'LOGIN')} className="p-1.5 rounded-lg bg-white hover:bg-slate-800 hover:text-white text-slate-700 font-semibold border border-slate-200 text-center cursor-pointer transition-colors truncate">
-                    🔑 Login
+                    Login
+                  </button>
+                  <button onClick={() => jumpToScreen('Guest', 'GUEST_REGISTER')} className="p-1.5 rounded-lg bg-white hover:bg-slate-800 hover:text-white text-slate-700 font-semibold border border-slate-200 text-center cursor-pointer transition-colors truncate">
+                    Registrasi Client
                   </button>
                   <button onClick={() => jumpToScreen(currentRole === 'Guest' ? 'SDM' : currentRole, 'PROFILE')} className="p-1.5 rounded-lg bg-white hover:bg-slate-800 hover:text-white text-slate-700 font-semibold border border-slate-200 text-center cursor-pointer transition-colors truncate">
-                    👤 Profil
+                    Profil Saya
                   </button>
                   <button onClick={() => jumpToScreen(currentRole === 'Guest' ? 'SDM' : currentRole, 'NOTIFICATIONS')} className="p-1.5 rounded-lg bg-white hover:bg-slate-800 hover:text-white text-slate-700 font-semibold border border-slate-200 text-center cursor-pointer transition-colors truncate">
-                    🔔 Notifikasi
+                    Notifikasi
                   </button>
                 </div>
               </div>
@@ -1096,7 +1367,7 @@ export default function App() {
               {/* 1. GUEST */}
               <div className="p-2.5 rounded-xl bg-blue-50/60 border border-blue-200/60 space-y-1.5">
                 <span className="text-[10px] font-bold text-blue-900 uppercase tracking-wider flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-blue-500" /> A. Guest Area (Publik)
+                  <span className="w-2 h-2 rounded-full bg-blue-500" /> 1A. Guest Area (Publik)
                 </span>
                 <div className="grid grid-cols-3 gap-1 text-[11px]">
                   <button onClick={() => jumpToScreen('Guest', 'GUEST_HOME')} className="p-1.5 rounded-lg bg-white hover:bg-[#1A3C5E] hover:text-white text-slate-700 font-semibold border border-slate-200 text-center cursor-pointer transition-colors truncate">
@@ -1111,23 +1382,44 @@ export default function App() {
                 </div>
               </div>
 
+              {/* 1B. EXTERNAL / CLIENT */}
+              <div className="p-2.5 rounded-xl bg-sky-50/70 border border-sky-200/70 space-y-1.5">
+                <span className="text-[10px] font-bold text-sky-900 uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-sky-500" /> 1B. External / Client (Auth)
+                </span>
+                <div className="grid grid-cols-3 gap-1 text-[11px]">
+                  <button onClick={() => jumpToScreen('External', 'EXTERNAL_DASHBOARD')} className="p-1.5 rounded-lg bg-white hover:bg-sky-700 hover:text-white text-slate-700 font-semibold border border-slate-200 text-center cursor-pointer transition-colors truncate">
+                    Dashboard
+                  </button>
+                  <button onClick={() => jumpToScreen('External', 'EXTERNAL_AJUKAN')} className="p-1.5 rounded-lg bg-white hover:bg-sky-700 hover:text-white text-slate-700 font-semibold border border-slate-200 text-center cursor-pointer transition-colors truncate">
+                    Ajukan
+                  </button>
+                  <button onClick={() => jumpToScreen('External', 'EXTERNAL_STATUS')} className="p-1.5 rounded-lg bg-white hover:bg-sky-700 hover:text-white text-slate-700 font-semibold border border-slate-200 text-center cursor-pointer transition-colors truncate">
+                    Status
+                  </button>
+                </div>
+              </div>
+
               {/* 2. HUMAS */}
               <div className="p-2.5 rounded-xl bg-amber-50/60 border border-amber-200/60 space-y-1.5">
                 <span className="text-[10px] font-bold text-amber-900 uppercase tracking-wider flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-amber-500" /> B. Humas Area
+                  <span className="w-2 h-2 rounded-full bg-amber-500" /> 2. Humas Area
                 </span>
                 <div className="grid grid-cols-2 gap-1 text-[11px]">
-                  <button onClick={() => jumpToScreen('Humas', 'HUMAS_CLIENTS')} className="p-1.5 rounded-lg bg-white hover:bg-amber-600 hover:text-white text-slate-700 font-semibold border border-slate-200 text-left px-2 cursor-pointer transition-colors truncate">
-                    Kelola Client (12)
-                  </button>
-                  <button onClick={() => jumpToScreen('Humas', 'HUMAS_SPONSORS')} className="p-1.5 rounded-lg bg-white hover:bg-amber-600 hover:text-white text-slate-700 font-semibold border border-slate-200 text-left px-2 cursor-pointer transition-colors truncate">
-                    Kelola Sponsor (10)
+                  <button onClick={() => jumpToScreen('Humas', 'HUMAS_DASHBOARD')} className="col-span-2 p-1.5 rounded-lg bg-white hover:bg-amber-600 hover:text-white text-slate-700 font-semibold border border-slate-200 text-left px-2 cursor-pointer transition-colors truncate">
+                    Dashboard Humas
                   </button>
                   <button onClick={() => jumpToScreen('Humas', 'HUMAS_PENGAJUAN')} className="p-1.5 rounded-lg bg-white hover:bg-amber-600 hover:text-white text-slate-700 font-semibold border border-slate-200 text-left px-2 cursor-pointer transition-colors truncate">
-                    Pengajuan Penugasan
+                    Validasi Pengajuan
+                  </button>
+                  <button onClick={() => jumpToScreen('Humas', 'HUMAS_CLIENTS')} className="p-1.5 rounded-lg bg-white hover:bg-amber-600 hover:text-white text-slate-700 font-semibold border border-slate-200 text-left px-2 cursor-pointer transition-colors truncate">
+                    Lihat Data Client
+                  </button>
+                  <button onClick={() => jumpToScreen('Humas', 'HUMAS_SPONSORS')} className="p-1.5 rounded-lg bg-white hover:bg-amber-600 hover:text-white text-slate-700 font-semibold border border-slate-200 text-left px-2 cursor-pointer transition-colors truncate">
+                    Kelola Sponsor
                   </button>
                   <button onClick={() => jumpToScreen('Humas', 'HUMAS_TALENT_INFO')} className="p-1.5 rounded-lg bg-white hover:bg-amber-600 hover:text-white text-slate-700 font-semibold border border-slate-200 text-left px-2 cursor-pointer transition-colors truncate">
-                    Lihat Talent (Informasi)
+                    Lihat Informasi Talent
                   </button>
                 </div>
               </div>
@@ -1135,20 +1427,23 @@ export default function App() {
               {/* 3. SDM */}
               <div className="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200/60 space-y-1.5">
                 <span className="text-[10px] font-bold text-emerald-900 uppercase tracking-wider flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" /> C. SDM Area (Diklat)
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" /> 3. SDM Area (Diklat)
                 </span>
                 <div className="grid grid-cols-2 gap-1 text-[11px]">
+                  <button onClick={() => jumpToScreen('SDM', 'SDM_DASHBOARD')} className="col-span-2 p-1.5 rounded-lg bg-white hover:bg-emerald-700 hover:text-white text-slate-700 font-semibold border border-slate-200 text-left px-2 cursor-pointer transition-colors truncate">
+                    Dashboard SDM
+                  </button>
                   <button onClick={() => jumpToScreen('SDM', 'SDM_USER_MANAGEMENT')} className="p-1.5 rounded-lg bg-white hover:bg-emerald-700 hover:text-white text-slate-700 font-semibold border border-slate-200 text-left px-2 cursor-pointer transition-colors truncate">
-                    Manajemen User (15)
+                    Manajemen User
                   </button>
                   <button onClick={() => jumpToScreen('SDM', 'SDM_TALENT_LIST')} className="p-1.5 rounded-lg bg-white hover:bg-emerald-700 hover:text-white text-slate-700 font-semibold border border-slate-200 text-left px-2 cursor-pointer transition-colors truncate">
-                    Daftar Talent
+                    Kelola Status Talent
                   </button>
                   <button onClick={() => jumpToScreen('SDM', 'SDM_PENUGASAN_MGMT')} className="p-1.5 rounded-lg bg-white hover:bg-emerald-700 hover:text-white text-slate-700 font-semibold border border-slate-200 text-left px-2 cursor-pointer transition-colors truncate">
-                    Penugasan Talent (12)
+                    Plotting Talent
                   </button>
                   <button onClick={() => jumpToScreen('SDM', 'SDM_VALIDATION_MGMT')} className="p-1.5 rounded-lg bg-white hover:bg-emerald-700 hover:text-white text-slate-700 font-semibold border border-slate-200 text-left px-2 cursor-pointer transition-colors truncate">
-                    Validasi Laporan (8 LPJ)
+                    Validasi Laporan
                   </button>
                 </div>
               </div>
@@ -1156,23 +1451,26 @@ export default function App() {
               {/* 4. TALENT */}
               <div className="p-2.5 rounded-xl bg-purple-50/60 border border-purple-200/60 space-y-1.5">
                 <span className="text-[10px] font-bold text-purple-900 uppercase tracking-wider flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-purple-500" /> D. Talent Area
+                  <span className="w-2 h-2 rounded-full bg-purple-500" /> 4. Talent Area
                 </span>
                 <div className="grid grid-cols-2 gap-1 text-[11px]">
+                  <button onClick={() => jumpToScreen('Talent', 'TALENT_DASHBOARD')} className="col-span-2 p-1.5 rounded-lg bg-white hover:bg-purple-700 hover:text-white text-slate-700 font-semibold border border-slate-200 text-left px-2 cursor-pointer transition-colors truncate">
+                    Dashboard Talent
+                  </button>
                   <button onClick={() => jumpToScreen('Talent', 'TALENT_ASSIGNMENTS')} className="p-1.5 rounded-lg bg-white hover:bg-purple-700 hover:text-white text-slate-700 font-semibold border border-slate-200 text-left px-2 cursor-pointer transition-colors truncate">
-                    Penugasan Saya (10)
+                    Penugasan Saya
                   </button>
                   <button onClick={() => jumpToScreen('Talent', 'TALENT_DETAIL')} className="p-1.5 rounded-lg bg-white hover:bg-purple-700 hover:text-white text-slate-700 font-semibold border border-slate-200 text-left px-2 cursor-pointer transition-colors truncate">
-                    Detail Tugas
+                    Detail Penugasan
                   </button>
                   <button onClick={() => jumpToScreen('Talent', 'TALENT_REPORT_FORM')} className="p-1.5 rounded-lg bg-white hover:bg-purple-700 hover:text-white text-slate-700 font-semibold border border-slate-200 text-left px-2 cursor-pointer transition-colors truncate">
                     Buat Laporan
                   </button>
                   <button onClick={() => jumpToScreen('Talent', 'TALENT_HISTORY')} className="p-1.5 rounded-lg bg-white hover:bg-purple-700 hover:text-white text-slate-700 font-semibold border border-slate-200 text-left px-2 cursor-pointer transition-colors truncate">
-                    Riwayat Kegiatan & Honor
+                    Riwayat (Tab)
                   </button>
                   <button onClick={() => jumpToScreen('Talent', 'TALENT_RATING_PROFILE')} className="col-span-2 p-1.5 rounded-lg bg-white hover:bg-purple-700 hover:text-white text-slate-700 font-semibold border border-slate-200 text-left px-2 cursor-pointer transition-colors truncate">
-                    Rating & Profil
+                    Profil & Portofolio
                   </button>
                 </div>
               </div>
@@ -1180,11 +1478,14 @@ export default function App() {
               {/* 5. BENDAHARA */}
               <div className="p-2.5 rounded-xl bg-indigo-50/60 border border-indigo-200/60 space-y-1.5">
                 <span className="text-[10px] font-bold text-indigo-900 uppercase tracking-wider flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-indigo-500" /> E. Bendahara Area
+                  <span className="w-2 h-2 rounded-full bg-indigo-500" /> 5. Bendahara Area
                 </span>
-                <div className="grid grid-cols-1 gap-1 text-[11px]">
+                <div className="grid grid-cols-2 gap-1 text-[11px]">
+                  <button onClick={() => jumpToScreen('Bendahara', 'BENDAHARA_DASHBOARD')} className="p-1.5 rounded-lg bg-white hover:bg-indigo-700 hover:text-white text-slate-700 font-semibold border border-slate-200 text-left px-2 cursor-pointer transition-colors truncate">
+                    Dashboard Bendahara
+                  </button>
                   <button onClick={() => jumpToScreen('Bendahara', 'BENDAHARA_PAYMENT_LIST')} className="p-1.5 rounded-lg bg-white hover:bg-indigo-700 hover:text-white text-slate-700 font-semibold border border-slate-200 text-left px-2 cursor-pointer transition-colors truncate">
-                    Daftar Pembayaran & Honorarium (12)
+                    Kelola Pembayaran
                   </button>
                 </div>
               </div>
@@ -1254,7 +1555,8 @@ export default function App() {
         onClose={() => setIsLogoutModalOpen(false)}
         onConfirm={handleLogout}
         userName={currentActiveUser?.nama}
-        userRole={currentRole === 'SDM' ? 'Sie SDM & Diklat' :
+        userRole={currentRole === 'External' ? 'Mitra External / Client' :
+                  currentRole === 'SDM' ? 'Sie SDM & Diklat' :
                   currentRole === 'Humas' ? 'Sie Humas & Kemitraan' :
                   currentRole === 'Talent' ? 'Talent Duta Wisata' :
                   currentRole === 'Bendahara' ? 'Bendahara Keuangan' :

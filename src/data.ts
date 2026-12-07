@@ -49,6 +49,30 @@ export const INITIAL_USERS: User[] = [
     spesialisasi: 'Manajemen Anggaran & Perpajakan',
     bio: 'Bendahara Umum Paguyuban. Mengelola pencairan honorarium tugas, laporan kas operasional, dan sponsor.'
   },
+  {
+    id: 'u_ext1',
+    username: 'client_disbudpar',
+    nama: 'Ibu Dra. Retno Wulandari',
+    namaInstansi: 'Dinas Kebudayaan dan Pariwisata Surabaya',
+    email: 'event@disbudpar.surabaya.go.id',
+    telepon: '031-5340444',
+    peran: 'External',
+    status: 'Aktif',
+    spesialisasi: 'Instansi Pemerintah / Pemkot',
+    bio: 'Akun mitra eksternal resmi Dinas Kebudayaan, Kepemudaan dan Olahraga serta Pariwisata Kota Surabaya.'
+  },
+  {
+    id: 'u_ext2',
+    username: 'client_bumihotel',
+    nama: 'Ibu Rina Amelia, S.ST.Par',
+    namaInstansi: 'Hotel Bumi Surabaya City Resort',
+    email: 'pr@bumisurabaya.com',
+    telepon: '031-5678123',
+    peran: 'External',
+    status: 'Aktif',
+    spesialisasi: 'Hospitality & Perhotelan',
+    bio: 'Public Relations & Event Manager Hotel Bumi Surabaya City Resort.'
+  },
   
   // 15 DATA TALENT DUTA WISATA RESMI CAK & NING SURABAYA
   { 
@@ -572,21 +596,26 @@ export const INITIAL_PENGAJUAN_PENUGASAN: PengajuanPenugasan[] = [
   {
     id: 'pp1',
     namaKegiatan: 'Penyambutan Delegasi Sister City Kitakyushu Jepang',
+    jenisAcara: 'Protokoler Kenegaraan',
     tanggal: '2026-07-02',
     client: 'Dinas Kebudayaan dan Pariwisata Surabaya',
     status: 'Disetujui',
     lokasi: 'Lobby Utama Balai Kota Surabaya',
+    estimasiBiaya: 4000000,
     kebutuhanTalent: 4,
     usulanTalentNama: ['Cak Aditya Pratama', 'Ning Dania Lestari', 'Cak Fajar Ramadhan', 'Ning Diva Maharani'],
-    keterangan: 'Menyambut Walikota Kitakyushu beserta staf delegasi kota kembar.'
+    keterangan: 'Menyambut Walikota Kitakyushu beserta staf delegasi kota kembar.',
+    diajukanOlehUserId: 'u_ext1'
   },
   {
     id: 'pp2',
     namaKegiatan: 'Panduan Tur Sejarah Delegasi Monash University',
+    jenisAcara: 'Pemandu Wisata / Heritage',
     tanggal: '2026-07-05',
     client: 'Pusat Bahasa dan Kebudayaan Universitas Airlangga',
-    status: 'Diajukan ke SDM',
+    status: 'Menunggu',
     lokasi: 'Kompleks Tugu Pahlawan & Museum 10 Nopember',
+    estimasiBiaya: 2500000,
     kebutuhanTalent: 2,
     usulanTalentNama: ['Cak Budi Santoso', 'Ning Berlian Anatasya'],
     keterangan: 'Pemandu sejarah berbahasa Inggris untuk 25 dosen tamu Australia.'
@@ -594,21 +623,26 @@ export const INITIAL_PENGAJUAN_PENUGASAN: PengajuanPenugasan[] = [
   {
     id: 'pp3',
     namaKegiatan: 'Penyambutan Kemenparekraf di Sanggar Seni Balai Pemuda',
+    jenisAcara: 'Protokoler Kenegaraan',
     tanggal: '2026-07-10',
     client: 'Dinas Kebudayaan dan Pariwisata Surabaya',
-    status: 'Diajukan ke SDM',
+    status: 'Menunggu',
     lokasi: 'Alun-Alun Surabaya / Balai Pemuda',
+    estimasiBiaya: 3500000,
     kebutuhanTalent: 4,
     usulanTalentNama: ['Cak Rian Hidayat', 'Ning Salsabila Putri'],
-    keterangan: 'Penyematan selendang kehormatan dan tarian selamat datang.'
+    keterangan: 'Penyematan selendang kehormatan dan tarian selamat datang.',
+    diajukanOlehUserId: 'u_ext1'
   },
   {
     id: 'pp4',
     namaKegiatan: 'Aksi Konservasi Penanaman 500 Bibit Mangrove',
+    jenisAcara: 'Kampanye Sosial & Lingkungan',
     tanggal: '2026-07-12',
     client: 'Dinas Lingkungan Hidup Kota Surabaya',
-    status: 'Diajukan ke SDM',
+    status: 'Menunggu',
     lokasi: 'Dermaga Ekowisata Mangrove Wonorejo',
+    estimasiBiaya: 1800000,
     kebutuhanTalent: 2,
     usulanTalentNama: ['Cak Dani Wijaya', 'Ning Citra Handayani'],
     keterangan: 'Edukasi kesadaran lingkungan pesisir bersama komunitas pemuda.'
@@ -616,10 +650,12 @@ export const INITIAL_PENGAJUAN_PENUGASAN: PengajuanPenugasan[] = [
   {
     id: 'pp5',
     namaKegiatan: 'Penyambutan Kunjungan Kerja Dubes Australia',
+    jenisAcara: 'Protokoler Kenegaraan',
     tanggal: '2026-07-15',
     client: 'Pemerintah Provinsi Jawa Timur',
-    status: 'Draft Usulan',
+    status: 'Disetujui',
     lokasi: 'Gedung Negara Grahadi Surabaya',
+    estimasiBiaya: 4500000,
     kebutuhanTalent: 4,
     usulanTalentNama: ['Cak Aditya Pratama', 'Ning Dania Lestari'],
     keterangan: 'Upacara kenegaraan pembukaan kemitraan riset kesehatan anak.'
@@ -627,10 +663,12 @@ export const INITIAL_PENGAJUAN_PENUGASAN: PengajuanPenugasan[] = [
   {
     id: 'pp6',
     namaKegiatan: 'Penyambutan Kontingen Atlet PON Jawa Timur Juara Umum',
+    jenisAcara: 'Seremonial & Parade',
     tanggal: '2026-07-20',
     client: 'Dinas Pemuda dan Olahraga Jawa Timur',
-    status: 'Draft Usulan',
+    status: 'Menunggu',
     lokasi: 'Pintu Kedatangan Terminal 1 Bandara Internasional Juanda',
+    estimasiBiaya: 3200000,
     kebutuhanTalent: 4,
     usulanTalentNama: ['Cak Indra Lesmana', 'Ning Amanda Kirana'],
     keterangan: 'Pengalungan bunga melati selamat datang pahlawan olahraga.'
@@ -638,10 +676,12 @@ export const INITIAL_PENGAJUAN_PENUGASAN: PengajuanPenugasan[] = [
   {
     id: 'pp7',
     namaKegiatan: 'Promosi Surabaya Tourism Expo di Pakuwon Mall',
+    jenisAcara: 'Pameran & Booth Promosi',
     tanggal: '2026-07-25',
     client: 'Pakuwon Mall Management',
-    status: 'Draft Usulan',
+    status: 'Menunggu',
     lokasi: 'Grand Atrium Pakuwon Mall Surabaya',
+    estimasiBiaya: 2200000,
     kebutuhanTalent: 2,
     usulanTalentNama: ['Cak Kevin Surya', 'Ning Diva Maharani'],
     keterangan: 'Menjaga stan resmi dan membagikan booklet destinasi heritage.'
@@ -649,35 +689,45 @@ export const INITIAL_PENGAJUAN_PENUGASAN: PengajuanPenugasan[] = [
   {
     id: 'pp8',
     namaKegiatan: 'Gala Dinner HUT Asosiasi Agen Perjalanan Wisata (ASITA)',
+    jenisAcara: 'MC & Gala Dinner',
     tanggal: '2026-07-28',
     client: 'Hotel Bumi Surabaya City Resort',
-    status: 'Draft Usulan',
+    status: 'Disetujui',
     lokasi: 'Isyana Ballroom Hotel Bumi Surabaya',
+    estimasiBiaya: 3000000,
     kebutuhanTalent: 2,
     usulanTalentNama: ['Cak Rian Hidayat', 'Ning Putri Handoyo'],
-    keterangan: 'Menyambut 150 pimpinan biro travel nasional.'
+    keterangan: 'Menyambut 150 pimpinan biro travel nasional.',
+    diajukanOlehUserId: 'u_ext2'
   },
   {
     id: 'pp9',
     namaKegiatan: 'Festival Kuliner Pasar Tunjungan Romantis',
+    jenisAcara: 'Festival & Budaya',
     tanggal: '2026-08-02',
-    client: 'Dinas Koperasi dan UKM Surabaya',
-    status: 'Draft Usulan',
+    client: 'Dinas Kebudayaan dan Pariwisata Surabaya',
+    status: 'Menunggu',
     lokasi: 'Kawasan Pedestrian Jl. Tunjungan',
+    estimasiBiaya: 3800000,
     kebutuhanTalent: 4,
     usulanTalentNama: ['Cak Fajar Ramadhan', 'Ning Salsabila Putri'],
-    keterangan: 'Mempromosikan jajanan lontong balap, semanggi, dan rujak uleg.'
+    keterangan: 'Mempromosikan jajanan lontong balap, semanggi, dan rujak uleg.',
+    diajukanOlehUserId: 'u_ext1'
   },
   {
     id: 'pp10',
     namaKegiatan: 'Seminar Nasional Penguatan Ekosistem Kreatif Pemuda',
+    jenisAcara: 'Seminar & Talkshow',
     tanggal: '2026-08-08',
-    client: 'PT Grand City Surabaya',
-    status: 'Dibatalkan',
+    client: 'Dinas Kebudayaan dan Pariwisata Surabaya',
+    status: 'Ditolak',
     lokasi: 'Convention Hall Lt. 3 Grand City Surabaya',
+    estimasiBiaya: 1500000,
     kebutuhanTalent: 2,
     usulanTalentNama: [],
-    keterangan: 'Kegiatan diundur ke kuartal IV atas permintaan panitia pusat.'
+    keterangan: 'Permintaan 2 talent MC mendadak bersamaan dengan agenda Hari Jadi Kota.',
+    alasanPenolakan: 'Jadwal berbenturan dengan agenda utama Pemkot Surabaya (Grand Final Cak & Ning) sehingga seluruh personel sedang bertugas penuh. Mohon ajukan penjadwalan ulang.',
+    diajukanOlehUserId: 'u_ext1'
   }
 ];
 

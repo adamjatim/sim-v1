@@ -26,7 +26,8 @@ import {
   AlertCircle,
   HelpCircle,
   Download,
-  RotateCcw
+  RotateCcw,
+  Upload
 } from 'lucide-react';
 
 // ============================================================================
@@ -149,6 +150,7 @@ export function BendaharaPaymentList({
   const [processNominal, setProcessNominal] = useState(350000);
   const [processTanggal, setProcessTanggal] = useState(new Date().toISOString().split('T')[0]);
   const [processBuktiFile, setProcessBuktiFile] = useState('bukti_transfer_bankjatim_2026.jpg');
+  const [processBuktiPreview, setProcessBuktiPreview] = useState<string | null>(null);
   const [processCatatan, setProcessCatatan] = useState('');
 
   // Form states for Edit Payment
@@ -205,13 +207,35 @@ export function BendaharaPaymentList({
     setProcessRekening(p.rekeningTujuan || `001-298374-1 (a.n. ${p.talentNama})`);
     setProcessTanggal(new Date().toISOString().split('T')[0]);
     setProcessBuktiFile(`bukti_tf_${p.id}_${Date.now().toString().slice(-4)}.jpg`);
+    setProcessBuktiPreview(null);
     setProcessCatatan(p.catatanBendahara || '');
+  };
+
+  // Handle file upload bukti transfer
+  const handleProcessBuktiUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setProcessBuktiFile(file.name);
+    if (file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          setProcessBuktiPreview(reader.result);
+        }
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setProcessBuktiPreview(null);
+    }
   };
 
   // Handle submit process payment
   const handleSubmitProcess = (e: React.FormEvent) => {
     e.preventDefault();
     if (!processModalItem) return;
+
+    const potongan = Math.round((processNominal || 0) * 0.1);
+    const honorBersih = (processNominal || 0) - potongan;
 
     onSavePayment(
       processModalItem.id,
@@ -223,8 +247,12 @@ export function BendaharaPaymentList({
       processCatatan
     );
 
-    showToast('success', `Transfer honorarium Rp ${processNominal.toLocaleString('id-ID')} kepada ${processModalItem.talentNama} berhasil diverifikasi & dicatat!`);
+    showToast(
+      'success',
+      `Pembayaran ${processModalItem.talentNama} diverifikasi! Fee Kotor Rp ${processNominal.toLocaleString('id-ID')} • Potongan 10% Rp ${potongan.toLocaleString('id-ID')} • Honor Bersih Rp ${honorBersih.toLocaleString('id-ID')}.`
+    );
     setProcessModalItem(null);
+    setProcessBuktiPreview(null);
   };
 
   // Handle open edit modal
@@ -539,9 +567,15 @@ export function BendaharaPaymentList({
                                 <span className="font-mono text-slate-700 font-semibold">{rekNumber}</span>
                               </div>
                               <div className="flex justify-between">
-                                <span className="text-slate-400">Honor Bersih:</span>
-                                <strong className="font-mono text-emerald-700 font-bold">
+                                <span className="text-slate-400">Fee Kotor:</span>
+                                <span className="font-mono text-slate-600 font-semibold">
                                   Rp {nominalHonor.toLocaleString('id-ID')}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-slate-400">Honor Bersih (-10%):</span>
+                                <strong className="font-mono text-emerald-700 font-bold">
+                                  Rp {(nominalHonor - Math.round(nominalHonor * 0.1)).toLocaleString('id-ID')}
                                 </strong>
                               </div>
                               <div className="flex justify-between">
@@ -722,29 +756,32 @@ export function BendaharaPaymentList({
               </div>
 
               {/* Rincian Finansial */}
-              <div className="p-4 rounded-xl bg-blue-50/50 border border-blue-200/70 space-y-2.5">
-                <span className="text-[10px] uppercase font-bold text-[#1A3C5E] tracking-wider block">Rincian Perhitungan Honor</span>
-                <div className="space-y-1.5 text-xs">
-                  <div className="flex justify-between text-slate-600">
-                    <span>Honor Pokok Penugasan</span>
-                    <span className="font-mono font-semibold">Rp {(detailModalItem.honor || 350000).toLocaleString('id-ID')}</span>
+              {(() => {
+                const feeKotor = detailModalItem.honor || 350000;
+                const potongan10 = Math.round(feeKotor * 0.1);
+                const honorBersih = feeKotor - potongan10;
+                return (
+                  <div className="p-4 rounded-xl bg-blue-50/50 border border-blue-200/70 space-y-2.5">
+                    <span className="text-[10px] uppercase font-bold text-[#1A3C5E] tracking-wider block">Rincian Perhitungan Honor (Otomatis)</span>
+                    <div className="space-y-1.5 text-xs">
+                      <div className="flex justify-between text-slate-600">
+                        <span>Fee Kotor (Honor Pokok)</span>
+                        <span className="font-mono font-semibold">Rp {feeKotor.toLocaleString('id-ID')}</span>
+                      </div>
+                      <div className="flex justify-between text-rose-600">
+                        <span>Potongan 10% (Admin / Kas Paguyuban)</span>
+                        <span className="font-mono font-semibold">- Rp {potongan10.toLocaleString('id-ID')}</span>
+                      </div>
+                      <div className="border-t border-blue-200 pt-2 flex justify-between items-center text-sm">
+                        <strong className="text-[#1A3C5E]">Honor Bersih (Total Ditransfer)</strong>
+                        <strong className="font-mono text-base font-black text-emerald-700">
+                          Rp {honorBersih.toLocaleString('id-ID')}
+                        </strong>
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex justify-between text-slate-600">
-                    <span>Potongan Pajak PPh 21 (0% Non-Final)</span>
-                    <span className="font-mono font-semibold">Rp 0</span>
-                  </div>
-                  <div className="flex justify-between text-slate-600">
-                    <span>Biaya Administrasi Antar Bank</span>
-                    <span className="font-mono font-semibold text-emerald-600">Rp 0 (Ditanggung Kas)</span>
-                  </div>
-                  <div className="border-t border-blue-200 pt-2 flex justify-between items-center text-sm">
-                    <strong className="text-[#1A3C5E]">Total Ditransfer ke Talent</strong>
-                    <strong className="font-mono text-base font-black text-emerald-700">
-                      Rp {(detailModalItem.honor || 350000).toLocaleString('id-ID')}
-                    </strong>
-                  </div>
-                </div>
-              </div>
+                );
+              })()}
 
               {/* Bukti & Catatan Transfer */}
               {detailModalItem.statusBayar === 'Lunas' ? (
@@ -858,12 +895,16 @@ export function BendaharaPaymentList({
       {/* ============================================================================
           MODAL 2: FORM PROSES PEMBAYARAN (UPLOAD BUKTI & VERIFIKASI)
       ============================================================================ */}
-      {processModalItem && (
+      {processModalItem && (() => {
+        const feeKotor = Math.max(0, Number(processNominal) || 0);
+        const potongan10 = Math.round(feeKotor * 0.1);
+        const honorBersih = feeKotor - potongan10;
+        return (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+          <div className="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200">
             <div className="flex justify-between items-center border-b border-slate-100 pb-3">
               <div>
-                <h3 className="font-bold text-base text-[#1A3C5E]">Proses Transfer Honorarium</h3>
+                <h3 className="font-bold text-base text-[#1A3C5E]">Proses Pembayaran Honorarium</h3>
                 <p className="text-xs text-slate-500">{processModalItem.talentNama}</p>
               </div>
               <button onClick={() => setProcessModalItem(null)} className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer">
@@ -906,13 +947,14 @@ export function BendaharaPaymentList({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-700 font-bold mb-1">Fee Ditransfer (Rp) *</label>
+                  <label className="block text-slate-700 font-bold mb-1">Fee Kotor (Rp) *</label>
                   <input
                     type="number"
+                    min={0}
                     required
                     value={processNominal}
                     onChange={(e) => setProcessNominal(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono font-bold text-emerald-700 focus:outline-none focus:border-[#1A3C5E]"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono font-bold text-[#1A3C5E] focus:outline-none focus:border-[#1A3C5E]"
                   />
                 </div>
                 <div>
@@ -927,21 +969,61 @@ export function BendaharaPaymentList({
                 </div>
               </div>
 
-              {/* Upload Bukti Transfer */}
-              <div>
-                <label className="block text-slate-700 font-bold mb-1">Lampiran Bukti Transfer *</label>
-                <div className="border border-slate-300 rounded-xl p-3 bg-slate-50 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <FileCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <input 
-                      type="text"
-                      value={processBuktiFile}
-                      onChange={(e) => setProcessBuktiFile(e.target.value)}
-                      className="font-mono text-[11px] text-slate-700 bg-transparent border-none focus:outline-none w-full"
-                    />
-                  </div>
-                  <span className="text-[10px] text-slate-400 font-mono whitespace-nowrap">JPG / PDF</span>
+              {/* Rincian Otomatis: Fee Kotor, Potongan 10%, Honor Bersih */}
+              <div className="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#1A3C5E] block">
+                  Rincian Otomatis Pembayaran
+                </span>
+                <div className="flex justify-between text-slate-600">
+                  <span>Fee Kotor</span>
+                  <span className="font-mono font-semibold">Rp {feeKotor.toLocaleString('id-ID')}</span>
                 </div>
+                <div className="flex justify-between text-rose-600">
+                  <span>Potongan 10% (Kas / Admin)</span>
+                  <span className="font-mono font-semibold">- Rp {potongan10.toLocaleString('id-ID')}</span>
+                </div>
+                <div className="border-t border-blue-200 pt-1.5 flex justify-between items-center text-sm">
+                  <strong className="text-[#1A3C5E]">Honor Bersih</strong>
+                  <strong className="font-mono font-black text-emerald-700">
+                    Rp {honorBersih.toLocaleString('id-ID')}
+                  </strong>
+                </div>
+              </div>
+
+              {/* Upload Bukti Transfer (Real File Input) */}
+              <div>
+                <label className="block text-slate-700 font-bold mb-1">Upload Bukti Transfer *</label>
+                <label className="block border-2 border-dashed border-slate-300 hover:border-[#1A3C5E] rounded-xl p-3.5 bg-slate-50 hover:bg-blue-50/30 transition-colors cursor-pointer">
+                  <input
+                    type="file"
+                    accept="image/*,.pdf"
+                    onChange={handleProcessBuktiUpload}
+                    className="hidden"
+                  />
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-lg bg-[#1A3C5E]/10 text-[#1A3C5E] flex items-center justify-center shrink-0">
+                      <Upload className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold text-[#1A3C5E] text-xs truncate">
+                        {processBuktiFile || 'Pilih file bukti transfer...'}
+                      </p>
+                      <p className="text-[10px] text-slate-500">
+                        Klik untuk unggah struk / mutasi (JPG, PNG, atau PDF)
+                      </p>
+                    </div>
+                    <FileCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                  </div>
+                  {processBuktiPreview && (
+                    <div className="mt-2.5 rounded-lg overflow-hidden border border-slate-200 bg-white">
+                      <img
+                        src={processBuktiPreview}
+                        alt="Pratinjau bukti transfer"
+                        className="w-full max-h-36 object-contain"
+                      />
+                    </div>
+                  )}
+                </label>
               </div>
 
               {/* Catatan Bendahara */}
@@ -968,13 +1050,14 @@ export function BendaharaPaymentList({
                   type="submit"
                   className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer flex items-center gap-1.5"
                 >
-                  <Check className="w-4 h-4" /> Verifikasi Transfer Selesai
+                  <Check className="w-4 h-4" /> Verifikasi
                 </button>
               </div>
             </form>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* ============================================================================
           MODAL 3: EDIT / KOREKSI DATA PEMBAYARAN

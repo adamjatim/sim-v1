@@ -20,7 +20,13 @@ import {
   ShieldCheck,
   Sparkles,
   AlertCircle,
-  X
+  X,
+  Lock,
+  Trash2,
+  Image as ImageIcon,
+  Video,
+  Save,
+  User as UserIcon
 } from 'lucide-react';
 
 // ============================================================================
@@ -285,29 +291,50 @@ export function TalentDetail({
           </div>
         </div>
 
-        {/* Tombol Warna Hijau "Terima Tugas" dan Merah "Tolak Tugas" */}
+        {/* Tombol Terima / Tolak HANYA tampil jika status 'Menunggu Konfirmasi' */}
         <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => handleAction(true)}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-6 rounded-xl text-xs flex items-center gap-1.5 shadow-sm cursor-pointer transition-all"
-            >
-              <CheckCircle2 className="w-4 h-4" /> Terima Tugas
-            </button>
-            <button
-              onClick={() => handleAction(false)}
-              className="bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-6 rounded-xl text-xs flex items-center gap-1.5 shadow-sm cursor-pointer transition-all"
-            >
-              <XCircle className="w-4 h-4" /> Tolak Tugas
-            </button>
-          </div>
+          {item.status === 'Menunggu Konfirmasi' ? (
+            <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+              <button
+                onClick={() => handleAction(true)}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-7 rounded-xl text-sm flex items-center gap-2 shadow-md cursor-pointer transition-all"
+              >
+                <CheckCircle2 className="w-4 h-4" /> Terima Tugas
+              </button>
+              <button
+                onClick={() => handleAction(false)}
+                className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-7 rounded-xl text-sm flex items-center gap-2 shadow-md cursor-pointer transition-all"
+              >
+                <XCircle className="w-4 h-4" /> Tolak Tugas
+              </button>
+            </div>
+          ) : (
+            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-xs font-semibold">
+              {item.status === 'Dikonfirmasi' && <CheckCircle2 className="w-4 h-4 text-indigo-600" />}
+              {item.status === 'Selesai' && <CheckCircle2 className="w-4 h-4 text-emerald-600" />}
+              {item.status === 'Ditolak' && <XCircle className="w-4 h-4 text-rose-600" />}
+              <span>
+                Status saat ini: <strong className="text-[#1A3C5E]">{item.status}</strong>
+              </span>
+            </div>
+          )}
 
-          <button
-            onClick={() => onNavigateToReport(item.id)}
-            className="bg-[#1A3C5E] hover:bg-slate-800 text-white font-bold py-2.5 px-5 rounded-xl text-xs flex items-center gap-1.5 shadow-sm cursor-pointer transition-all"
-          >
-            <FileText className="w-4 h-4" /> Buat Laporan Kegiatan
-          </button>
+          {/* Tombol Buat Laporan HANYA dapat diakses jika tugas sudah 'Selesai' */}
+          {item.status === 'Selesai' ? (
+            <button
+              onClick={() => onNavigateToReport(item.id)}
+              className="bg-[#1A3C5E] hover:bg-slate-800 text-white font-bold py-2.5 px-5 rounded-xl text-xs flex items-center gap-1.5 shadow-sm cursor-pointer transition-all"
+            >
+              <FileText className="w-4 h-4" /> Buat Laporan Kegiatan
+            </button>
+          ) : (
+            <div
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 font-semibold text-xs cursor-not-allowed"
+              title="Laporan hanya dapat dibuat setelah tugas berstatus Selesai"
+            >
+              <Lock className="w-3.5 h-3.5" /> Buat Laporan (Tersedia Setelah Selesai)
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -331,18 +358,46 @@ export function TalentReportForm({
   onCancel
 }: TalentReportFormProps) {
   const item = penugasanList.find(p => p.id === penugasanId) || penugasanList[0];
-  const [deskripsi, setDeskripsi] = useState('');
-  const [fotoFile, setFotoFile] = useState('dokumentasi_kegiatan_cakning.jpg');
+  const [deskripsi, setDeskripsi] = useState(item?.laporanDeskripsi || '');
+  const [fotoFile, setFotoFile] = useState(item?.laporanBuktiLink || '');
+  const [fotoPreview, setFotoPreview] = useState<string>('');
+  const [fotoSize, setFotoSize] = useState<string>('');
   const [formError, setFormError] = useState<string | null>(null);
+
+  const isCompleted = item?.status === 'Selesai';
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setFotoFile(file.name);
+    setFotoSize(`${(file.size / 1024).toFixed(0)} KB`);
+    setFormError(null);
+    if (file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          setFotoPreview(reader.result);
+        }
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setFotoPreview('');
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isCompleted) return;
+    if (!fotoFile.trim()) {
+      setFormError('Mohon unggah foto bukti kehadiran kegiatan terlebih dahulu!');
+      return;
+    }
     if (!deskripsi.trim()) {
       setFormError('Mohon lengkapi deskripsi kegiatan yang telah Anda laksanakan!');
       return;
     }
     setFormError(null);
-    onSubmitReport(item.id, deskripsi, fotoFile);
+    onSubmitReport(item.id, deskripsi.trim(), fotoFile);
   };
 
   return (
@@ -353,67 +408,118 @@ export function TalentReportForm({
         </button>
         <div>
           <h2 className="text-2xl font-black text-[#1A3C5E]">Buat Laporan Penugasan</h2>
-          <p className="text-xs text-slate-500 mt-0.5">Unggah bukti foto dan deskripsi kegiatan yang telah Anda laksanakan.</p>
+          <p className="text-xs text-slate-500 mt-0.5">Unggah bukti foto kehadiran dan deskripsi kegiatan yang telah selesai dilaksanakan.</p>
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl p-6 md:p-8 border border-slate-200 shadow-xs space-y-6 text-xs">
-        {formError && (
-          <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
-            <span>{formError}</span>
+      {!isCompleted ? (
+        <div className="bg-white rounded-2xl p-8 border border-amber-200 shadow-xs text-center space-y-4">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center">
+            <Lock className="w-7 h-7" />
           </div>
-        )}
-        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-          <span className="text-[10px] text-slate-400 font-bold uppercase block">Kegiatan</span>
-          <strong className="text-slate-800 text-sm block mt-0.5">{item.kegiatanNama}</strong>
-          <span className="text-slate-500">{item.tanggal} &bull; {item.lokasi}</span>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Form Upload Foto */}
           <div>
-            <label className="block text-slate-700 font-bold mb-2">Upload Foto Kegiatan *</label>
-            <div className="border-2 border-dashed border-slate-300 hover:border-[#1A3C5E] rounded-xl p-6 text-center bg-slate-50 transition-colors">
-              <Upload className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-              <p className="font-semibold text-slate-700">Pilih berkas foto dokumentasi bertugas</p>
-              <div className="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded bg-blue-50 border border-blue-200 text-[#1A3C5E] font-mono text-[11px]">
-                <FileCheck className="w-3.5 h-3.5" /> {fotoFile}
-              </div>
+            <h3 className="text-base font-black text-[#1A3C5E]">Halaman Laporan Terkunci</h3>
+            <p className="text-xs text-slate-600 mt-1 max-w-md mx-auto leading-relaxed">
+              Formulir buat laporan hanya dapat diakses apabila tugas sudah berstatus <strong>Selesai</strong>. Status tugas <strong>"{item?.kegiatanNama}"</strong> saat ini adalah <strong>{item?.status}</strong>.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="px-5 py-2.5 rounded-xl bg-[#1A3C5E] hover:bg-slate-800 text-white font-bold text-xs cursor-pointer inline-flex items-center gap-1.5"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Detail Penugasan
+          </button>
+        </div>
+      ) : (
+        <div className="bg-white rounded-2xl p-6 md:p-8 border border-slate-200 shadow-xs space-y-6 text-xs">
+          {formError && (
+            <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+              <span>{formError}</span>
             </div>
+          )}
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span className="text-[10px] text-slate-400 font-bold uppercase block">Kegiatan</span>
+              <strong className="text-slate-800 text-sm block mt-0.5">{item.kegiatanNama}</strong>
+              <span className="text-slate-500">{item.tanggal} &bull; {item.lokasi}</span>
+            </div>
+            <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold self-start sm:self-center">
+              Status: Selesai
+            </span>
           </div>
 
-          {/* Textarea Deskripsi Kegiatan */}
-          <div>
-            <label className="block text-slate-700 font-bold mb-1">Deskripsi Kegiatan *</label>
-            <textarea
-              rows={5}
-              required
-              placeholder="Ceritakan jalannya acara penugasan, siapa saja tamu yang disambut, serta evaluasi lapangan..."
-              value={deskripsi}
-              onChange={(e) => setDeskripsi(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1A3C5E] leading-relaxed"
-            />
-          </div>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Real File Uploader Foto Bukti Kehadiran */}
+            <div>
+              <label className="block text-slate-700 font-bold mb-2">Upload Foto Bukti Kehadiran *</label>
+              <label className="block border-2 border-dashed border-slate-300 hover:border-[#1A3C5E] rounded-xl p-6 text-center bg-slate-50 hover:bg-blue-50/30 transition-colors cursor-pointer">
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+                {fotoPreview ? (
+                  <div className="space-y-3">
+                    <img
+                      src={fotoPreview}
+                      alt="Preview bukti kehadiran"
+                      className="max-h-52 mx-auto rounded-xl border border-slate-200 shadow-xs object-contain"
+                    />
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-mono text-[11px]">
+                      <FileCheck className="w-3.5 h-3.5" /> {fotoFile} {fotoSize && `(${fotoSize})`}
+                    </div>
+                    <p className="text-[11px] text-slate-500">Klik kotak ini untuk mengganti foto</p>
+                  </div>
+                ) : (
+                  <>
+                    <Upload className="w-8 h-8 text-slate-400 mx-auto mb-2" />
+                    <p className="font-bold text-slate-700">Klik untuk memilih foto bukti kehadiran dari perangkat</p>
+                    <p className="text-[11px] text-slate-400 mt-1">Format didukung: JPG, JPEG, PNG, WEBP (Maks. 5MB)</p>
+                    {fotoFile && (
+                      <div className="mt-3 inline-flex items-center gap-2 px-3 py-1 rounded bg-blue-50 border border-blue-200 text-[#1A3C5E] font-mono text-[11px]">
+                        <FileCheck className="w-3.5 h-3.5" /> {fotoFile}
+                      </div>
+                    )}
+                  </>
+                )}
+              </label>
+            </div>
 
-          {/* Tombol Kirim Laporan */}
-          <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
-            <button
-              type="button"
-              onClick={onCancel}
-              className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer"
-            >
-              Batal
-            </button>
-            <button
-              type="submit"
-              className="px-6 py-2.5 rounded-xl bg-[#1A3C5E] hover:bg-slate-800 text-white font-bold flex items-center gap-1.5 shadow-md cursor-pointer transition-all"
-            >
-              <Check className="w-4 h-4" /> Kirim Laporan
-            </button>
-          </div>
-        </form>
-      </div>
+            {/* Textarea Deskripsi Kegiatan */}
+            <div>
+              <label className="block text-slate-700 font-bold mb-1">Deskripsi Kegiatan *</label>
+              <textarea
+                rows={5}
+                required
+                placeholder="Ceritakan jalannya acara penugasan, siapa saja tamu yang disambut, serta evaluasi lapangan..."
+                value={deskripsi}
+                onChange={(e) => setDeskripsi(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1A3C5E] leading-relaxed"
+              />
+            </div>
+
+            {/* Tombol Kirim Laporan */}
+            <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={onCancel}
+                className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                className="px-6 py-2.5 rounded-xl bg-[#1A3C5E] hover:bg-slate-800 text-white font-bold flex items-center gap-1.5 shadow-md cursor-pointer transition-all"
+              >
+                <Check className="w-4 h-4" /> Kirim Laporan
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
@@ -725,36 +831,142 @@ interface TalentRatingProfileProps {
 
 export function TalentRatingAndProfile({ talent, onUpdateProfile }: TalentRatingProfileProps) {
   const [isActive, setIsActive] = useState(talent.status === 'Aktif');
-  const [portofolioFile, setPortofolioFile] = useState(talent.portofolioLink || 'portofolio_cak_aditya_2026.pdf');
-  const [isPortfolioModalOpen, setIsPortfolioModalOpen] = useState(false);
-  const [tempPortfolioFile, setTempPortfolioFile] = useState(talent.portofolioLink || 'portofolio_cak_aditya_2026.pdf');
-  const [isSaved, setIsSaved] = useState(false);
+  const [nama, setNama] = useState(talent.nama);
+  const [email, setEmail] = useState(talent.email);
+  const [telepon, setTelepon] = useState(talent.telepon);
+  const [spesialisasi, setSpesialisasi] = useState(talent.spesialisasi || 'MC Bilingual & Keprotokolan');
+  const [bio, setBio] = useState(talent.bio || '');
+  const [portfolioFiles, setPortfolioFiles] = useState<
+    NonNullable<User['portofolioFiles']>
+  >(
+    talent.portofolioFiles || [
+      {
+        id: 'pf_1',
+        nama: talent.portofolioLink || 'portofolio_cak_aditya_2026.pdf',
+        tipe: 'Sertifikat',
+        ukuran: '1.4 MB',
+        tanggal: '2026-06-01'
+      },
+      {
+        id: 'pf_2',
+        nama: 'dokumentasi_busana_adat_beskap.jpg',
+        tipe: 'Foto',
+        ukuran: '820 KB',
+        tanggal: '2026-06-12'
+      }
+    ]
+  );
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+
+  const notify = (msg: string) => {
+    setSaveMessage(msg);
+    setTimeout(() => setSaveMessage(null), 3000);
+  };
 
   const handleToggle = () => {
     const nextStatus = !isActive;
     setIsActive(nextStatus);
     if (onUpdateProfile) {
-      onUpdateProfile({ ...talent, status: nextStatus ? 'Aktif' : 'Nonaktif' });
+      onUpdateProfile({
+        ...talent,
+        nama,
+        email,
+        telepon,
+        spesialisasi,
+        bio,
+        portofolioFiles: portfolioFiles,
+        status: nextStatus ? 'Aktif' : 'Nonaktif'
+      });
     }
-    setIsSaved(true);
-    setTimeout(() => setIsSaved(false), 3000);
+    notify(`Status keaktifan berhasil diubah menjadi ${nextStatus ? 'Aktif' : 'Nonaktif'}.`);
+  };
+
+  const handleSaveProfile = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (onUpdateProfile) {
+      onUpdateProfile({
+        ...talent,
+        nama: nama.trim() || talent.nama,
+        email: email.trim() || talent.email,
+        telepon: telepon.trim() || talent.telepon,
+        spesialisasi: spesialisasi.trim(),
+        bio: bio.trim(),
+        status: isActive ? 'Aktif' : 'Nonaktif',
+        portofolioFiles: portfolioFiles,
+        portofolioLink: portfolioFiles[0]?.nama || talent.portofolioLink
+      });
+    }
+    notify('Data profil talent berhasil diperbarui dan disimpan!');
+  };
+
+  const handlePortfolioUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    const newItems: NonNullable<User['portofolioFiles']> = (Array.from(files) as File[]).map((file, idx) => {
+      let tipe: 'Foto' | 'Video' | 'Sertifikat' | 'Dokumen' = 'Dokumen';
+      if (file.type.startsWith('image/')) tipe = 'Foto';
+      else if (file.type.startsWith('video/')) tipe = 'Video';
+      else if (file.name.toLowerCase().endsWith('.pdf')) tipe = 'Sertifikat';
+
+      const sizeStr =
+        file.size >= 1024 * 1024
+          ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
+          : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+
+      return {
+        id: `pf_${Date.now()}_${idx}`,
+        nama: file.name,
+        tipe,
+        ukuran: sizeStr,
+        url: file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined,
+        tanggal: new Date().toISOString().split('T')[0]
+      };
+    });
+
+    const updated = [...newItems, ...portfolioFiles];
+    setPortfolioFiles(updated);
+    if (onUpdateProfile) {
+      onUpdateProfile({
+        ...talent,
+        portofolioFiles: updated,
+        portofolioLink: updated[0]?.nama || talent.portofolioLink
+      });
+    }
+    notify(`${newItems.length} berkas portofolio berhasil ditambahkan!`);
+    e.target.value = '';
+  };
+
+  const handleRemovePortfolio = (id: string) => {
+    const updated = portfolioFiles.filter(f => f.id !== id);
+    setPortfolioFiles(updated);
+    if (onUpdateProfile) {
+      onUpdateProfile({
+        ...talent,
+        portofolioFiles: updated,
+        portofolioLink: updated[0]?.nama || ''
+      });
+    }
+    notify('Berkas portofolio berhasil dihapus.');
   };
 
   return (
     <div className="space-y-6 animate-fade-in font-sans max-w-4xl">
       <div className="border-b border-slate-200 pb-4">
-        <h2 className="text-2xl font-black text-[#1A3C5E]">Rating & Profil Talent</h2>
-        <p className="text-xs text-slate-500 mt-0.5">Skor evaluasi penugasan, portofolio digital, dan pengaturan status kesediaan bertugas.</p>
+        <h2 className="text-2xl font-black text-[#1A3C5E]">Profil, Rating &amp; Portofolio</h2>
+        <p className="text-xs text-slate-500 mt-0.5">
+          Perbarui biodata talent, kelola status ketersediaan, pantau rating performa, dan unggah file portofolio (foto/video/sertifikat).
+        </p>
       </div>
 
-      {isSaved && (
-        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
+      {saveMessage && (
+        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-          <span>Status keaktifan Anda berhasil diperbarui di sistem!</span>
+          <span>{saveMessage}</span>
         </div>
       )}
 
-      {/* Skor Rating (Bintang / Angka) */}
+      {/* Skor Rating & Toggle Status */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-gradient-to-br from-[#1A3C5E] to-[#244E7A] text-white rounded-2xl p-6 shadow-md flex flex-col justify-between">
           <div className="space-y-2">
@@ -774,7 +986,6 @@ export function TalentRatingAndProfile({ talent, onUpdateProfile }: TalentRating
           </span>
         </div>
 
-        {/* Toggle Status Keaktifan */}
         <div className="md:col-span-2 bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex flex-col justify-between">
           <div>
             <h3 className="font-bold text-sm text-[#1A3C5E] mb-1">Status Keaktifan Bertugas</h3>
@@ -791,9 +1002,10 @@ export function TalentRatingAndProfile({ talent, onUpdateProfile }: TalentRating
               </span>
             </div>
 
-            {/* Toggle Button */}
             <button
               type="button"
+              role="switch"
+              aria-checked={isActive}
               onClick={handleToggle}
               className={`w-14 h-7 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-200 ease-in-out ${
                 isActive ? 'bg-emerald-600 justify-end' : 'bg-slate-300 justify-start'
@@ -805,114 +1017,172 @@ export function TalentRatingAndProfile({ talent, onUpdateProfile }: TalentRating
         </div>
       </div>
 
-      {/* Form Upload Portofolio */}
-      <div className="bg-white rounded-2xl p-6 md:p-8 border border-slate-200 shadow-xs space-y-4 text-xs">
-        <h3 className="font-bold text-base text-[#1A3C5E] border-b border-slate-100 pb-3">
-          Upload Portofolio & CV Duta Wisata
-        </h3>
+      {/* Form Edit Profil Talent */}
+      <form onSubmit={handleSaveProfile} className="bg-white rounded-2xl p-6 md:p-8 border border-slate-200 shadow-xs space-y-4 text-xs">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h3 className="font-bold text-base text-[#1A3C5E] flex items-center gap-2">
+            <UserIcon className="w-4 h-4 text-amber-500" /> Edit Profil Talent
+          </h3>
+          <span className="text-[11px] font-mono text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
+            {talent.angkatan || 'Cak Ning 2024'}
+          </span>
+        </div>
 
-        <div className="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center bg-slate-50/50 space-y-2">
-          <Upload className="w-8 h-8 text-slate-400 mx-auto" />
-          <p className="font-semibold text-slate-700 text-xs">Unggah berkas CV Duta, Portofolio Foto Busana Adat, atau Sertifikat (PDF)</p>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-blue-50 border border-blue-200 text-[#1A3C5E] font-mono text-[11px]">
-            <FileCheck className="w-3.5 h-3.5" /> Berkas Aktif: {portofolioFile}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-slate-700 font-bold mb-1">Nama Lengkap *</label>
+            <input
+              type="text"
+              required
+              value={nama}
+              onChange={(e) => setNama(e.target.value)}
+              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1A3C5E]"
+            />
+          </div>
+          <div>
+            <label className="block text-slate-700 font-bold mb-1">Spesialisasi / Keahlian</label>
+            <input
+              type="text"
+              value={spesialisasi}
+              onChange={(e) => setSpesialisasi(e.target.value)}
+              placeholder="Contoh: MC Bilingual & Protokoler VIP"
+              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1A3C5E]"
+            />
+          </div>
+          <div>
+            <label className="block text-slate-700 font-bold mb-1">Email *</label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1A3C5E]"
+            />
+          </div>
+          <div>
+            <label className="block text-slate-700 font-bold mb-1">No. Telepon / WhatsApp *</label>
+            <input
+              type="text"
+              required
+              value={telepon}
+              onChange={(e) => setTelepon(e.target.value)}
+              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-mono focus:outline-none focus:border-[#1A3C5E]"
+            />
           </div>
         </div>
 
-        <div className="flex justify-end">
+        <div>
+          <label className="block text-slate-700 font-bold mb-1">Bio Singkat &amp; Pengalaman</label>
+          <textarea
+            rows={3}
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
+            placeholder="Ceritakan latar belakang pendidikan, prestasi, dan pengalaman duta wisata Anda..."
+            className="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1A3C5E] leading-relaxed"
+          />
+        </div>
+
+        <div className="flex justify-end pt-2">
           <button
-            type="button"
-            onClick={() => {
-              setTempPortfolioFile(portofolioFile);
-              setIsPortfolioModalOpen(true);
-            }}
-            className="px-5 py-2.5 rounded-xl bg-[#1A3C5E] hover:bg-slate-800 text-white font-bold text-xs cursor-pointer shadow-sm transition-all"
+            type="submit"
+            className="px-5 py-2.5 rounded-xl bg-[#1A3C5E] hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
           >
-            Pilih Berkas Portofolio Baru
+            <Save className="w-4 h-4 text-amber-400" /> Simpan Perubahan Profil
           </button>
         </div>
-      </div>
+      </form>
 
-      {/* Modal Penggantian Berkas Portofolio */}
-      {isPortfolioModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-              <h3 className="font-bold text-base text-[#1A3C5E]">Pilih Berkas Portofolio & CV</h3>
-              <button onClick={() => setIsPortfolioModalOpen(false)} className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      {/* Kotak Upload Portofolio (Foto / Video / Sertifikat) */}
+      <div className="bg-white rounded-2xl p-6 md:p-8 border border-slate-200 shadow-xs space-y-5 text-xs">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <h3 className="font-bold text-base text-[#1A3C5E]">
+              Portofolio Digital (Foto / Video / Sertifikat)
+            </h3>
+            <p className="text-[11px] text-slate-500 mt-0.5">
+              Unggah file portofolio langsung dari perangkat Anda (dapat memilih lebih dari 1 berkas sekaligus).
+            </p>
+          </div>
+          <span className="text-[11px] font-mono text-slate-500">
+            <strong>{portfolioFiles.length}</strong> Berkas
+          </span>
+        </div>
 
-            <div className="py-4 space-y-4 text-xs">
-              <p className="text-slate-600">
-                Pilih rekomendasi berkas paguyuban atau ketikkan nama dokumen portofolio terbaru Anda (format PDF):
-              </p>
+        <label className="block border-2 border-dashed border-slate-300 hover:border-[#1A3C5E] rounded-2xl p-7 text-center bg-slate-50/70 hover:bg-blue-50/30 transition-colors cursor-pointer space-y-2">
+          <input
+            type="file"
+            accept="image/*,video/*,.pdf,.doc,.docx"
+            multiple
+            onChange={handlePortfolioUpload}
+            className="hidden"
+          />
+          <Upload className="w-9 h-9 text-[#1A3C5E]/60 mx-auto" />
+          <p className="font-bold text-slate-800 text-sm">Klik di sini untuk memilih file portofolio</p>
+          <p className="text-[11px] text-slate-500">
+            Mendukung Foto (JPG, PNG), Video (MP4, MOV), dan Sertifikat / CV (PDF, DOCX)
+          </p>
+        </label>
 
-              <div className="space-y-1.5">
-                <label className="block text-slate-500 font-bold uppercase text-[10px]">Pilihan Berkas Cepat:</label>
-                <div className="space-y-1">
-                  {[
-                    'portofolio_cakning_2026_terbaru.pdf',
-                    'cv_prestasi_duta_wisata_resmi.pdf',
-                    'portofolio_mc_protokoler_vip.pdf'
-                  ].map((fName, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setTempPortfolioFile(fName)}
-                      className={`w-full text-left p-2.5 rounded-xl border text-xs flex items-center justify-between cursor-pointer transition-all ${
-                        tempPortfolioFile === fName
-                          ? 'bg-blue-50 border-[#1A3C5E] text-[#1A3C5E] font-bold'
-                          : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+        {/* Daftar Berkas Portofolio Terunggah */}
+        {portfolioFiles.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {portfolioFiles.map((file) => (
+              <div
+                key={file.id}
+                className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white transition-colors"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  {file.url ? (
+                    <img
+                      src={file.url}
+                      alt={file.nama}
+                      className="w-11 h-11 rounded-lg object-cover border border-slate-200 shrink-0"
+                    />
+                  ) : (
+                    <div
+                      className={`w-11 h-11 rounded-lg flex items-center justify-center shrink-0 border ${
+                        file.tipe === 'Video'
+                          ? 'bg-purple-50 text-purple-700 border-purple-200'
+                          : file.tipe === 'Foto'
+                          ? 'bg-sky-50 text-sky-700 border-sky-200'
+                          : 'bg-amber-50 text-amber-700 border-amber-200'
                       }`}
                     >
-                      <span className="font-mono text-[11px] truncate">{fName}</span>
-                      {tempPortfolioFile === fName && <Check className="w-3.5 h-3.5 text-[#1A3C5E]" />}
-                    </button>
-                  ))}
+                      {file.tipe === 'Video' ? (
+                        <Video className="w-5 h-5" />
+                      ) : file.tipe === 'Foto' ? (
+                        <ImageIcon className="w-5 h-5" />
+                      ) : (
+                        <FileCheck className="w-5 h-5" />
+                      )}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="font-bold text-[#1A3C5E] truncate text-xs" title={file.nama}>
+                      {file.nama}
+                    </p>
+                    <p className="text-[10px] text-slate-500 font-mono">
+                      {file.tipe} &bull; {file.ukuran} &bull; {file.tanggal}
+                    </p>
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => handleRemovePortfolio(file.id)}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer transition-colors shrink-0"
+                  title="Hapus berkas portofolio"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
               </div>
-
-              <div>
-                <label className="block text-slate-700 font-bold mb-1">Nama Berkas *</label>
-                <input
-                  type="text"
-                  value={tempPortfolioFile}
-                  onChange={(e) => setTempPortfolioFile(e.target.value)}
-                  placeholder="nama_berkas_anda.pdf"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-xs focus:outline-none focus:border-[#1A3C5E]"
-                />
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
-              <button
-                type="button"
-                onClick={() => setIsPortfolioModalOpen(false)}
-                className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer text-xs"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  if (tempPortfolioFile.trim()) {
-                    setPortofolioFile(tempPortfolioFile.trim());
-                    if (onUpdateProfile) {
-                      onUpdateProfile({ ...talent, portofolioLink: tempPortfolioFile.trim() });
-                    }
-                  }
-                  setIsPortfolioModalOpen(false);
-                }}
-                className="px-4 py-2 rounded-lg bg-[#1A3C5E] hover:bg-slate-800 text-white font-bold cursor-pointer text-xs shadow-xs"
-              >
-                Simpan Perubahan
-              </button>
-            </div>
+            ))}
           </div>
-        </div>
-      )}
+        ) : (
+          <p className="text-center text-slate-400 italic py-4">
+            Belum ada file portofolio yang diunggah.
+          </p>
+        )}
+      </div>
     </div>
   );
 }
