@@ -1,22 +1,12 @@
 import React, { useState } from 'react';
-import { 
-  Layout, 
-  Sidebar, 
-  Maximize2, 
-  X, 
-  FileText, 
-  Grid, 
-  Sliders, 
-  Square, 
-  CheckSquare, 
-  Info, 
+import {
   ArrowLeft,
-  ChevronRight,
-  Eye,
-  Layers,
-  Bell,
-  User,
-  Plus
+  Info,
+  Maximize2,
+  X,
+  ExternalLink,
+  Columns,
+  Square
 } from 'lucide-react';
 
 interface LofiLayoutGuideScreenProps {
@@ -24,628 +14,1633 @@ interface LofiLayoutGuideScreenProps {
   onNavigateToScreen?: (screenId: string) => void;
 }
 
-export default function LofiLayoutGuideScreen({ onBackToApp, onNavigateToScreen }: LofiLayoutGuideScreenProps) {
-  const [activeTab, setActiveTab] = useState<'ALL' | 'PUBLIC' | 'DASHBOARD' | 'FORM_MODAL' | 'TABLE_DRAWER'>('ALL');
-  const [showMockModal, setShowMockModal] = useState<boolean>(false);
-  const [showMockDrawer, setShowMockDrawer] = useState<boolean>(false);
-  const [showAnnotations, setShowAnnotations] = useState<boolean>(true);
+type CategoryKey =
+  | 'ALL'
+  | 'AUTH'
+  | 'GUEST'
+  | 'EXTERNAL'
+  | 'HUMAS'
+  | 'SDM'
+  | 'TALENT'
+  | 'BENDAHARA';
 
-  // Wireframe Placeholder Box with Diagonal Blueprint Cross
-  const WireframeBox = ({ 
-    label, 
-    sublabel, 
-    height = 'h-32', 
-    className = '' 
-  }: { 
-    label: string; 
-    sublabel?: string; 
-    height?: string; 
-    className?: string; 
-  }) => (
-    <div className={`relative border-2 border-black bg-white flex flex-col items-center justify-center p-3 text-center overflow-hidden ${height} ${className}`}>
-      {/* SVG Blueprint Cross */}
-      <svg className="absolute inset-0 w-full h-full pointer-events-none text-slate-300 opacity-60" preserveAspectRatio="none">
-        <line x1="0" y1="0" x2="100%" y2="100%" stroke="currentColor" strokeWidth="1" strokeDasharray="3 3" />
-        <line x1="100%" y1="0" x2="0" y2="100%" stroke="currentColor" strokeWidth="1" strokeDasharray="3 3" />
+interface LofiItem {
+  id: string;
+  code: string;
+  category: Exclude<CategoryKey, 'ALL'>;
+  categoryLabel: string;
+  title: string;
+  layoutType: string;
+  description: string;
+  isModal?: boolean;
+  hiFiScreenId?: string;
+  render: (showLabels: boolean) => React.ReactNode;
+}
+
+// ============================================================================
+// WIREFRAME MONOCHROME PRIMITIVES (STRICTLY B/W LOW-FIDELITY)
+// ============================================================================
+function CrossBox({
+  label,
+  className = 'h-20',
+  showLabel = true
+}: {
+  label?: string;
+  className?: string;
+  showLabel?: boolean;
+}) {
+  return (
+    <div
+      className={`relative border-2 border-black bg-white flex items-center justify-center overflow-hidden ${className}`}
+    >
+      <svg
+        className="absolute inset-0 w-full h-full pointer-events-none text-neutral-300"
+        preserveAspectRatio="none"
+      >
+        <line x1="0" y1="0" x2="100%" y2="100%" stroke="currentColor" strokeWidth="1" />
+        <line x1="100%" y1="0" x2="0" y2="100%" stroke="currentColor" strokeWidth="1" />
       </svg>
-      <div className="relative z-10 bg-white border border-black px-2.5 py-1 text-center shadow-xs">
-        <span className="font-mono text-xs font-bold text-black uppercase tracking-tight block">
+      {showLabel && label && (
+        <span className="relative z-10 bg-white border border-black px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-tight text-black text-center leading-tight">
           {label}
         </span>
-        {sublabel && (
-          <span className="font-mono text-[10px] text-slate-600 block mt-0.5">
-            {sublabel}
+      )}
+    </div>
+  );
+}
+
+function LineBar({
+  label,
+  width = 'w-full',
+  thick = false,
+  showLabel = true
+}: {
+  label?: string;
+  width?: string;
+  thick?: boolean;
+  showLabel?: boolean;
+}) {
+  return (
+    <div className={`space-y-0.5 ${width}`}>
+      {showLabel && label && (
+        <span className="block font-mono text-[8px] uppercase text-neutral-600 leading-none">
+          {label}
+        </span>
+      )}
+      <div
+        className={`w-full border border-black ${
+          thick ? 'h-3 bg-neutral-200' : 'h-2 bg-white'
+        }`}
+      />
+    </div>
+  );
+}
+
+function InputBox({
+  label,
+  tall = false,
+  showLabel = true
+}: {
+  label: string;
+  tall?: boolean;
+  showLabel?: boolean;
+}) {
+  return (
+    <div
+      className={`w-full border-2 border-black bg-white px-2 flex ${
+        tall ? 'h-14 items-start pt-1.5' : 'h-7 items-center'
+      }`}
+    >
+      {showLabel && (
+        <span className="font-mono text-[9px] text-neutral-600 truncate">[ {label} ]</span>
+      )}
+    </div>
+  );
+}
+
+function BtnBox({
+  label,
+  solid = false,
+  className = '',
+  showLabel = true
+}: {
+  label: string;
+  solid?: boolean;
+  className?: string;
+  showLabel?: boolean;
+}) {
+  return (
+    <div
+      className={`border-2 border-black px-2.5 py-1 flex items-center justify-center font-mono text-[9px] font-bold uppercase tracking-tight ${
+        solid ? 'bg-black text-white' : 'bg-white text-black'
+      } ${className}`}
+    >
+      {showLabel ? label : <span className="inline-block w-8 h-1.5 bg-current" />}
+    </div>
+  );
+}
+
+function DashedUploadBox({
+  label,
+  className = 'h-20',
+  showLabel = true
+}: {
+  label: string;
+  className?: string;
+  showLabel?: boolean;
+}) {
+  return (
+    <div
+      className={`w-full border-2 border-dashed border-black bg-neutral-50 flex flex-col items-center justify-center gap-1 p-2 text-center ${className}`}
+    >
+      <div className="w-5 h-5 border border-black flex items-center justify-center font-mono text-[10px] font-bold">
+        +
+      </div>
+      {showLabel && (
+        <span className="font-mono text-[9px] font-bold uppercase text-black">{label}</span>
+      )}
+    </div>
+  );
+}
+
+// Frame Publik: Navbar Atas
+function PublicFrame({
+  activeNav,
+  showLabels,
+  children
+}: {
+  activeNav: 'Beranda' | 'Talent' | 'Kontak';
+  showLabels: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="border-2 border-black bg-white flex flex-col">
+      {/* Top Navbar */}
+      <div className="border-b-2 border-black px-3 py-2 flex items-center justify-between gap-2 bg-neutral-50">
+        <div className="border border-black px-1.5 py-0.5 font-mono text-[8px] font-bold bg-white">
+          LOGO
+        </div>
+        <div className="flex items-center gap-1.5">
+          {(['Beranda', 'Talent', 'Kontak'] as const).map((item) => (
+            <span
+              key={item}
+              className={`border border-black px-1.5 py-0.5 font-mono text-[8px] ${
+                activeNav === item ? 'bg-black text-white font-bold' : 'bg-white text-black'
+              }`}
+            >
+              {showLabels ? item : '---'}
+            </span>
+          ))}
+        </div>
+        <div className="border border-black px-1.5 py-0.5 font-mono text-[8px] font-bold bg-white">
+          {showLabels ? 'LOGIN' : 'BTN'}
+        </div>
+      </div>
+      {/* Body */}
+      <div className="p-3 space-y-2.5">{children}</div>
+    </div>
+  );
+}
+
+// Frame Authenticated: Kotak Drawer di KANAN (sesuai spesifikasi)
+function RightDrawerFrame({
+  roleTitle,
+  menuItems,
+  activeMenu,
+  showLabels,
+  children
+}: {
+  roleTitle: string;
+  menuItems: string[];
+  activeMenu: string;
+  showLabels: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="border-2 border-black bg-white flex flex-col">
+      {/* Top Bar */}
+      <div className="border-b-2 border-black px-3 py-1.5 flex items-center justify-between bg-neutral-50">
+        <span className="font-mono text-[8px] font-bold uppercase">
+          {showLabels ? `APP / ${roleTitle}` : 'HEADER'}
+        </span>
+        <div className="flex items-center gap-1.5">
+          <span className="w-3.5 h-3.5 rounded-full border border-black inline-block bg-white" />
+          <span className="border border-black px-1 py-0.5 font-mono text-[7px] font-bold bg-white">
+            ≡ DRAWER
           </span>
-        )}
+        </div>
+      </div>
+
+      {/* Content Kiri + Drawer Kanan */}
+      <div className="flex min-h-[210px]">
+        {/* Area Konten Utama */}
+        <div className="flex-1 p-3 space-y-2.5 min-w-0">{children}</div>
+
+        {/* Kotak Drawer di Kanan */}
+        <div className="w-[96px] sm:w-[108px] shrink-0 border-l-2 border-black bg-neutral-50 p-2 flex flex-col justify-between">
+          <div className="space-y-1.5">
+            <div className="border-b border-black pb-1 font-mono text-[7px] font-bold uppercase text-center">
+              {showLabels ? 'DRAWER KANAN' : 'MENU'}
+            </div>
+            {menuItems.map((m) => {
+              const isAct = m === activeMenu;
+              return (
+                <div
+                  key={m}
+                  className={`border border-black px-1.5 py-1 font-mono text-[7px] leading-tight truncate ${
+                    isAct ? 'bg-black text-white font-bold' : 'bg-white text-black'
+                  }`}
+                  title={m}
+                >
+                  {showLabels ? m : '••••••'}
+                </div>
+              );
+            })}
+          </div>
+          <div className="border border-dashed border-black px-1 py-0.5 font-mono text-[7px] text-center bg-white mt-2">
+            {showLabels ? 'Logout' : '—'}
+          </div>
+        </div>
       </div>
     </div>
   );
+}
+
+// Frame Modal Overlay di tengah layar
+function ModalOverlayFrame({
+  modalTitle,
+  showLabels,
+  children
+}: {
+  modalTitle: string;
+  showLabels: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="border-2 border-black bg-neutral-200 p-4 flex items-center justify-center min-h-[235px] relative">
+      {/* Background wireframe lines hint */}
+      <div className="absolute inset-2 border border-dashed border-neutral-400 pointer-events-none" />
+      {showLabels && (
+        <span className="absolute top-1.5 left-2 font-mono text-[7px] uppercase text-neutral-600">
+          BACKDROP OVERLAY (GELAP)
+        </span>
+      )}
+      <div className="relative z-10 w-full max-w-[270px] border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000]">
+        <div className="border-b-2 border-black px-2.5 py-1.5 flex items-center justify-between bg-neutral-50">
+          <span className="font-mono text-[8px] font-bold uppercase truncate">
+            {showLabels ? modalTitle : 'MODAL WINDOW'}
+          </span>
+          <span className="border border-black w-3.5 h-3.5 flex items-center justify-center font-mono text-[8px] font-bold bg-white">
+            ×
+          </span>
+        </div>
+        <div className="p-3 space-y-2">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// MAIN COMPONENT
+// ============================================================================
+export default function LofiLayoutGuideScreen({
+  onBackToApp,
+  onNavigateToScreen
+}: LofiLayoutGuideScreenProps) {
+  const [activeCategory, setActiveCategory] = useState<CategoryKey>('ALL');
+  const [showLabels, setShowLabels] = useState<boolean>(true);
+  const [columns, setColumns] = useState<1 | 2>(2);
+  const [zoomedItem, setZoomedItem] = useState<LofiItem | null>(null);
+
+  const EXTERNAL_MENU = ['Dashboard', 'Ajukan', 'Status'];
+  const HUMAS_MENU = ['Dashboard', 'Validasi', 'Data Client', 'Sponsor', 'Info Talent'];
+  const SDM_MENU = ['Dashboard', 'Manaj. User', 'Status Talent', 'Plotting', 'Val. Laporan'];
+  const TALENT_MENU = ['Dashboard', 'Penugasan', 'Riwayat', 'Profil'];
+  const BENDAHARA_MENU = ['Dashboard', 'Pembayaran'];
+
+  const items: LofiItem[] = [
+    // ========================================================================
+    // GLOBAL: AUTENTIKASI & PROFIL
+    // ========================================================================
+    {
+      id: 'lofi-login',
+      code: 'G-01',
+      category: 'AUTH',
+      categoryLabel: 'Autentikasi & Profil',
+      title: 'Lo-Fi Halaman Login',
+      layoutType: 'No Auth • Layout Tengah',
+      description: 'Layout tengah, 2 kotak input (username, password), 1 tombol persegi panjang di bawahnya.',
+      hiFiScreenId: 'LOGIN',
+      render: (lbl) => (
+        <div className="border-2 border-black bg-neutral-50 min-h-[210px] p-4 flex items-center justify-center">
+          <div className="w-full max-w-[210px] border-2 border-black bg-white p-4 space-y-2.5">
+            <div className="w-10 h-6 border-2 border-black mx-auto flex items-center justify-center font-mono text-[7px] font-bold">
+              LOGO
+            </div>
+            <LineBar label={lbl ? 'Judul Login' : undefined} width="w-2/3 mx-auto" thick showLabel={false} />
+            <div className="space-y-2 pt-1">
+              <InputBox label="Username / Email" showLabel={lbl} />
+              <InputBox label="Password" showLabel={lbl} />
+            </div>
+            <BtnBox label="MASUK" solid className="w-full h-7 mt-1" showLabel={lbl} />
+          </div>
+        </div>
+      )
+    },
+    {
+      id: 'lofi-register',
+      code: 'G-02',
+      category: 'AUTH',
+      categoryLabel: 'Autentikasi & Profil',
+      title: 'Lo-Fi Halaman Registrasi',
+      layoutType: 'No Auth • Layout Tengah',
+      description: 'Layout tengah, 5 kotak input bertumpuk (Instansi, Kontak, Email, Telp, Password), 1 tombol di bawah.',
+      hiFiScreenId: 'GUEST_REGISTER',
+      render: (lbl) => (
+        <div className="border-2 border-black bg-neutral-50 min-h-[210px] p-3 flex items-center justify-center">
+          <div className="w-full max-w-[230px] border-2 border-black bg-white p-3 space-y-1.5">
+            <div className="font-mono text-[8px] font-bold uppercase text-center border-b border-black pb-1">
+              {lbl ? 'REGISTRASI EXTERNAL / CLIENT' : 'FORM'}
+            </div>
+            <InputBox label="1. Nama Instansi" showLabel={lbl} />
+            <InputBox label="2. Kontak Person" showLabel={lbl} />
+            <InputBox label="3. Email" showLabel={lbl} />
+            <InputBox label="4. No. Telp" showLabel={lbl} />
+            <InputBox label="5. Password" showLabel={lbl} />
+            <BtnBox label="DAFTAR AKUN" solid className="w-full h-7 mt-1" showLabel={lbl} />
+          </div>
+        </div>
+      )
+    },
+    {
+      id: 'lofi-profile',
+      code: 'G-03',
+      category: 'AUTH',
+      categoryLabel: 'Autentikasi & Profil',
+      title: 'Lo-Fi Halaman Profil Saya',
+      layoutType: 'Auth • 2 Kolom Profil',
+      description: 'Kotak persegi di kiri atas (foto profil), di sebelah kanan ada 3 baris garis panjang (nama, email, telp) dan 1 garis panjang (password), serta tombol "Simpan" di kanan bawah.',
+      hiFiScreenId: 'PROFILE',
+      render: (lbl) => (
+        <div className="border-2 border-black bg-white min-h-[210px] p-4 flex flex-col justify-between gap-4">
+          <div className="flex gap-4 items-start">
+            {/* Kotak persegi kiri atas: Foto Profil */}
+            <div className="w-20 shrink-0 space-y-1">
+              <CrossBox label="FOTO PROFIL" className="w-20 h-20" showLabel={lbl} />
+              <div className="border border-dashed border-black py-0.5 text-center font-mono text-[7px]">
+                {lbl ? 'Upload Foto' : '—'}
+              </div>
+            </div>
+            {/* Kanan: 3 baris garis panjang + 1 garis panjang password */}
+            <div className="flex-1 space-y-2.5">
+              <LineBar label="Nama Lengkap" thick showLabel={lbl} />
+              <LineBar label="Email" thick showLabel={lbl} />
+              <LineBar label="No. Telp" thick showLabel={lbl} />
+              <div className="border-t border-dashed border-black pt-2">
+                <LineBar label="Ganti Password" thick showLabel={lbl} />
+              </div>
+            </div>
+          </div>
+          {/* Tombol Simpan di kanan bawah */}
+          <div className="flex justify-end border-t border-black pt-2.5">
+            <BtnBox label="SIMPAN" solid className="w-24 h-7" showLabel={lbl} />
+          </div>
+        </div>
+      )
+    },
+
+    // ========================================================================
+    // 1A. HALAMAN PUBLIK / GUEST (NAVBAR ATAS)
+    // ========================================================================
+    {
+      id: 'lofi-guest-home',
+      code: '1A-01',
+      category: 'GUEST',
+      categoryLabel: '1A. Guest / Publik',
+      title: 'Lo-Fi Beranda',
+      layoutType: 'No Auth • Navbar Atas',
+      description: 'Bagian atas kotak besar memanjang (Hero). Di bawahnya, 2 kotak persegi panjang sejajar (Visi & Misi). Di bawahnya lagi, 3 kotak persegi kecil sejajar (Struktur Pengurus).',
+      hiFiScreenId: 'GUEST_HOME',
+      render: (lbl) => (
+        <PublicFrame activeNav="Beranda" showLabels={lbl}>
+          {/* Hero */}
+          <CrossBox label="HERO SECTION (BANNER BESAR)" className="h-20 w-full" showLabel={lbl} />
+          {/* 2 Kotak sejajar: Visi & Misi */}
+          <div className="grid grid-cols-2 gap-2">
+            <div className="border-2 border-black p-2 h-14 flex flex-col justify-center gap-1">
+              {lbl && <span className="font-mono text-[8px] font-bold uppercase">VISI</span>}
+              <LineBar showLabel={false} />
+              <LineBar width="w-4/5" showLabel={false} />
+            </div>
+            <div className="border-2 border-black p-2 h-14 flex flex-col justify-center gap-1">
+              {lbl && <span className="font-mono text-[8px] font-bold uppercase">MISI</span>}
+              <LineBar showLabel={false} />
+              <LineBar width="w-4/5" showLabel={false} />
+            </div>
+          </div>
+          {/* 3 Kotak persegi kecil sejajar: Struktur Pengurus */}
+          <div className="space-y-1">
+            {lbl && (
+              <span className="font-mono text-[7px] font-bold uppercase block text-center">
+                STRUKTUR PENGURUS
+              </span>
+            )}
+            <div className="grid grid-cols-3 gap-2">
+              <CrossBox label="PENGURUS 1" className="h-12" showLabel={lbl} />
+              <CrossBox label="PENGURUS 2" className="h-12" showLabel={lbl} />
+              <CrossBox label="PENGURUS 3" className="h-12" showLabel={lbl} />
+            </div>
+          </div>
+        </PublicFrame>
+      )
+    },
+    {
+      id: 'lofi-guest-talents',
+      code: '1A-02',
+      category: 'GUEST',
+      categoryLabel: '1A. Guest / Publik',
+      title: 'Lo-Fi Daftar Talent',
+      layoutType: 'No Auth • Navbar Atas',
+      description: 'Bagian atas 1 garis panjang (judul). Di bawahnya, Grid berisi 12 kotak persegi (mewakili kartu foto dan nama talent).',
+      hiFiScreenId: 'GUEST_TALENTS',
+      render: (lbl) => (
+        <PublicFrame activeNav="Talent" showLabels={lbl}>
+          <LineBar label="Judul Halaman Daftar Talent" thick showLabel={lbl} />
+          <div className="grid grid-cols-4 gap-1.5">
+            {Array.from({ length: 12 }).map((_, i) => (
+              <div key={i} className="border border-black p-1 space-y-1 bg-white">
+                <CrossBox className="h-7 border" showLabel={false} />
+                <div className="h-1 bg-black w-4/5 mx-auto" />
+                {lbl && (
+                  <span className="block text-center font-mono text-[6px] text-neutral-600 leading-none">
+                    T-{i + 1}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        </PublicFrame>
+      )
+    },
+    {
+      id: 'lofi-guest-contact',
+      code: '1A-03',
+      category: 'GUEST',
+      categoryLabel: '1A. Guest / Publik',
+      title: 'Lo-Fi Kontak',
+      layoutType: 'No Auth • Navbar Atas • 2 Kolom',
+      description: 'Layout 2 kolom. Kiri: 4 kotak persegi panjang bertumpuk (Form input) + 1 tombol. Kanan: 1 kotak persegi panjang besar (Info sekretariat).',
+      hiFiScreenId: 'GUEST_CONTACT',
+      render: (lbl) => (
+        <PublicFrame activeNav="Kontak" showLabels={lbl}>
+          <div className="grid grid-cols-2 gap-3 items-stretch">
+            {/* Kiri: 4 input + 1 tombol */}
+            <div className="space-y-1.5">
+              <InputBox label="1. Nama" showLabel={lbl} />
+              <InputBox label="2. Email" showLabel={lbl} />
+              <InputBox label="3. Subjek" showLabel={lbl} />
+              <InputBox label="4. Isi Pesan" tall showLabel={lbl} />
+              <BtnBox label="KIRIM PESAN" solid className="w-full h-6" showLabel={lbl} />
+            </div>
+            {/* Kanan: 1 kotak besar Info Sekretariat */}
+            <CrossBox label="INFO SEKRETARIAT (ALAMAT, TELP, EMAIL)" className="h-full min-h-[155px]" showLabel={lbl} />
+          </div>
+        </PublicFrame>
+      )
+    },
+
+    // ========================================================================
+    // 1B. HALAMAN EXTERNAL (DRAWER KANAN)
+    // ========================================================================
+    {
+      id: 'lofi-ext-dashboard',
+      code: '1B-01',
+      category: 'EXTERNAL',
+      categoryLabel: '1B. External / Client',
+      title: 'Lo-Fi Dashboard External',
+      layoutType: 'Auth • Drawer Kanan',
+      description: 'Kotak Drawer di kanan. Area konten: 1 garis panjang (Sapaan), lalu 3 kotak persegi sejajar (Kartu Statistik).',
+      hiFiScreenId: 'EXTERNAL_DASHBOARD',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="External"
+          menuItems={EXTERNAL_MENU}
+          activeMenu="Dashboard"
+          showLabels={lbl}
+        >
+          <LineBar label="Garis Sapaan Pengguna / Instansi" thick showLabel={lbl} />
+          <div className="grid grid-cols-3 gap-2 pt-2">
+            <div className="border-2 border-black h-24 p-2 flex flex-col items-center justify-center text-center gap-1">
+              <span className="font-mono text-sm font-black">12</span>
+              {lbl && <span className="font-mono text-[7px] uppercase">Total Pengajuan</span>}
+            </div>
+            <div className="border-2 border-black h-24 p-2 flex flex-col items-center justify-center text-center gap-1">
+              <span className="font-mono text-sm font-black">07</span>
+              {lbl && <span className="font-mono text-[7px] uppercase">Disetujui</span>}
+            </div>
+            <div className="border-2 border-black h-24 p-2 flex flex-col items-center justify-center text-center gap-1">
+              <span className="font-mono text-sm font-black">05</span>
+              {lbl && <span className="font-mono text-[7px] uppercase">Menunggu</span>}
+            </div>
+          </div>
+        </RightDrawerFrame>
+      )
+    },
+    {
+      id: 'lofi-ext-ajukan',
+      code: '1B-02',
+      category: 'EXTERNAL',
+      categoryLabel: '1B. External / Client',
+      title: 'Lo-Fi Ajukan Kegiatan',
+      layoutType: 'Auth • Drawer Kanan',
+      description: 'Kotak Drawer di kanan. Area konten: 6 kotak persegi panjang bertumpuk (Form isian), 1 tombol di bagian paling bawah.',
+      hiFiScreenId: 'EXTERNAL_AJUKAN',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="External"
+          menuItems={EXTERNAL_MENU}
+          activeMenu="Ajukan"
+          showLabels={lbl}
+        >
+          <div className="space-y-1.5">
+            <InputBox label="1. Nama Kegiatan" showLabel={lbl} />
+            <InputBox label="2. Jenis Acara" showLabel={lbl} />
+            <InputBox label="3. Tanggal Pelaksanaan" showLabel={lbl} />
+            <InputBox label="4. Lokasi" showLabel={lbl} />
+            <InputBox label="5. Deskripsi" showLabel={lbl} />
+            <InputBox label="6. Estimasi Biaya" showLabel={lbl} />
+          </div>
+          <BtnBox label="KIRIM PENGAJUAN" solid className="w-full h-7 mt-1" showLabel={lbl} />
+        </RightDrawerFrame>
+      )
+    },
+    {
+      id: 'lofi-ext-status',
+      code: '1B-03',
+      category: 'EXTERNAL',
+      categoryLabel: '1B. External / Client',
+      title: 'Lo-Fi Status Pengajuan',
+      layoutType: 'Auth • Drawer Kanan',
+      description: 'Kotak Drawer di kanan. Area konten: Tabel besar bergaris (baris & kolom) dengan 10 baris horizontal.',
+      hiFiScreenId: 'EXTERNAL_STATUS',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="External"
+          menuItems={EXTERNAL_MENU}
+          activeMenu="Status"
+          showLabels={lbl}
+        >
+          <LineBar label="Judul Tabel Riwayat (10 Baris)" thick width="w-1/2" showLabel={lbl} />
+          <div className="border-2 border-black">
+            <div className="grid grid-cols-4 border-b-2 border-black bg-neutral-200 font-mono text-[7px] font-bold">
+              <div className="p-1 border-r border-black truncate">{lbl ? 'Kegiatan' : 'COL 1'}</div>
+              <div className="p-1 border-r border-black truncate">{lbl ? 'Tanggal' : 'COL 2'}</div>
+              <div className="p-1 border-r border-black truncate">{lbl ? 'Lokasi' : 'COL 3'}</div>
+              <div className="p-1 text-center truncate">{lbl ? 'Status' : 'COL 4'}</div>
+            </div>
+            {Array.from({ length: 10 }).map((_, i) => (
+              <div
+                key={i}
+                className="grid grid-cols-4 border-b last:border-b-0 border-black h-3.5 text-[6px] font-mono"
+              >
+                <div className="border-r border-black px-1 flex items-center">{lbl ? `Baris ${i + 1}` : ''}</div>
+                <div className="border-r border-black" />
+                <div className="border-r border-black" />
+                <div className="flex items-center justify-center">
+                  <span className="w-6 h-1.5 border border-black inline-block" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </RightDrawerFrame>
+      )
+    },
+
+    // ========================================================================
+    // 2. HALAMAN SISI HUMAS (DRAWER KANAN)
+    // ========================================================================
+    {
+      id: 'lofi-humas-dashboard',
+      code: '2-01',
+      category: 'HUMAS',
+      categoryLabel: '2. Humas',
+      title: 'Lo-Fi Dashboard Humas',
+      layoutType: 'Auth • Drawer Kanan',
+      description: 'Kotak Drawer di kanan. Area konten: 3 kotak persegi sejajar (Statistik) dan 1 tabel bergaris di bawahnya.',
+      hiFiScreenId: 'HUMAS_DASHBOARD',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="Humas"
+          menuItems={HUMAS_MENU}
+          activeMenu="Dashboard"
+          showLabels={lbl}
+        >
+          <div className="grid grid-cols-3 gap-2">
+            {['Pengajuan Masuk', 'Total Client', 'Total Sponsor'].map((t) => (
+              <div key={t} className="border-2 border-black h-16 p-1.5 flex flex-col items-center justify-center text-center">
+                <span className="font-mono text-xs font-black">00</span>
+                {lbl && <span className="font-mono text-[6.5px] uppercase leading-tight">{t}</span>}
+              </div>
+            ))}
+          </div>
+          <div className="border-2 border-black">
+            <div className="grid grid-cols-4 border-b-2 border-black bg-neutral-200 font-mono text-[7px] font-bold">
+              <div className="p-1 border-r border-black">{lbl ? 'Pengajuan' : 'C1'}</div>
+              <div className="p-1 border-r border-black">{lbl ? 'Client' : 'C2'}</div>
+              <div className="p-1 border-r border-black">{lbl ? 'Tgl' : 'C3'}</div>
+              <div className="p-1 text-center">{lbl ? 'Status' : 'C4'}</div>
+            </div>
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="grid grid-cols-4 border-b last:border-b-0 border-black h-5">
+                <div className="border-r border-black" />
+                <div className="border-r border-black" />
+                <div className="border-r border-black" />
+                <div />
+              </div>
+            ))}
+          </div>
+        </RightDrawerFrame>
+      )
+    },
+    {
+      id: 'lofi-humas-validasi',
+      code: '2-02',
+      category: 'HUMAS',
+      categoryLabel: '2. Humas',
+      title: 'Lo-Fi Validasi Pengajuan',
+      layoutType: 'Auth • Drawer Kanan',
+      description: 'Kotak Drawer di kanan. Area konten: Tabel bergaris dengan 1 kolom khusus berisi 2 kotak kecil (Tombol Setujui & Tolak).',
+      hiFiScreenId: 'HUMAS_PENGAJUAN',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="Humas"
+          menuItems={HUMAS_MENU}
+          activeMenu="Validasi"
+          showLabels={lbl}
+        >
+          <LineBar label="Daftar Pengajuan External" thick width="w-1/2" showLabel={lbl} />
+          <div className="border-2 border-black">
+            <div className="grid grid-cols-12 border-b-2 border-black bg-neutral-200 font-mono text-[7px] font-bold">
+              <div className="col-span-4 p-1 border-r border-black">{lbl ? 'Kegiatan' : 'C1'}</div>
+              <div className="col-span-3 p-1 border-r border-black">{lbl ? 'Client' : 'C2'}</div>
+              <div className="col-span-2 p-1 border-r border-black">{lbl ? 'Status' : 'C3'}</div>
+              <div className="col-span-3 p-1 text-center">{lbl ? 'Aksi' : 'BTN'}</div>
+            </div>
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="grid grid-cols-12 border-b last:border-b-0 border-black h-6 items-center">
+                <div className="col-span-4 h-full border-r border-black" />
+                <div className="col-span-3 h-full border-r border-black" />
+                <div className="col-span-2 h-full border-r border-black" />
+                <div className="col-span-3 px-1 flex items-center justify-center gap-1">
+                  <span className="border border-black bg-black text-white px-1 text-[6px] font-mono">
+                    {lbl ? '✓' : ' '}
+                  </span>
+                  <span className="border border-black bg-white text-black px-1 text-[6px] font-mono">
+                    {lbl ? '✕' : ' '}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+          {lbl && (
+            <p className="font-mono text-[7px] text-neutral-600">
+              * 2 kotak kecil di kolom kanan = Tombol [Setujui] &amp; [Tolak]
+            </p>
+          )}
+        </RightDrawerFrame>
+      )
+    },
+    {
+      id: 'lofi-humas-modal-validasi',
+      code: '2-02M',
+      category: 'HUMAS',
+      categoryLabel: '2. Humas',
+      title: 'Lo-Fi Modal Validasi (Krusial)',
+      layoutType: 'Modal Tengah • Overlay',
+      isModal: true,
+      description: 'Kotak persegi di tengah layar, berisi 4 baris garis panjang (detail pengajuan), 1 kotak persegi panjang (kolom alasan tolak), dan 2 kotak kecil (Tombol).',
+      hiFiScreenId: 'HUMAS_PENGAJUAN',
+      render: (lbl) => (
+        <ModalOverlayFrame modalTitle="MODAL VALIDASI / PENOLAKAN" showLabels={lbl}>
+          <div className="space-y-1.5">
+            <LineBar label="1. Nama Kegiatan" showLabel={lbl} />
+            <LineBar label="2. Instansi Pemohon" showLabel={lbl} />
+            <LineBar label="3. Tanggal & Lokasi" showLabel={lbl} />
+            <LineBar label="4. Estimasi Biaya" showLabel={lbl} />
+          </div>
+          <InputBox label="Kolom Textarea: Alasan Penolakan" tall showLabel={lbl} />
+          <div className="flex justify-end gap-2 pt-1">
+            <BtnBox label="BATAL" className="w-16" showLabel={lbl} />
+            <BtnBox label="TOLAK" solid className="w-16" showLabel={lbl} />
+          </div>
+        </ModalOverlayFrame>
+      )
+    },
+    {
+      id: 'lofi-humas-clients',
+      code: '2-03',
+      category: 'HUMAS',
+      categoryLabel: '2. Humas',
+      title: 'Lo-Fi Lihat Data Client',
+      layoutType: 'Auth • Drawer Kanan • Read-Only',
+      description: 'Kotak Drawer di kanan. Area konten: Tabel bergaris (Tanpa tombol tambah/edit di atasnya).',
+      hiFiScreenId: 'HUMAS_CLIENTS',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="Humas"
+          menuItems={HUMAS_MENU}
+          activeMenu="Data Client"
+          showLabels={lbl}
+        >
+          <div className="flex items-center justify-between">
+            <LineBar label="Judul: Data Client (Read-Only)" thick width="w-3/5" showLabel={lbl} />
+            {lbl && (
+              <span className="border border-dashed border-black px-1.5 py-0.5 font-mono text-[6.5px]">
+                NO ADD/EDIT BTN
+              </span>
+            )}
+          </div>
+          <div className="border-2 border-black">
+            <div className="grid grid-cols-4 border-b-2 border-black bg-neutral-200 font-mono text-[7px] font-bold">
+              <div className="p-1 border-r border-black">{lbl ? 'Instansi' : 'C1'}</div>
+              <div className="p-1 border-r border-black">{lbl ? 'PIC' : 'C2'}</div>
+              <div className="p-1 border-r border-black">{lbl ? 'Telp' : 'C3'}</div>
+              <div className="p-1">{lbl ? 'Email' : 'C4'}</div>
+            </div>
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="grid grid-cols-4 border-b last:border-b-0 border-black h-5">
+                <div className="border-r border-black" />
+                <div className="border-r border-black" />
+                <div className="border-r border-black" />
+                <div />
+              </div>
+            ))}
+          </div>
+        </RightDrawerFrame>
+      )
+    },
+    {
+      id: 'lofi-humas-sponsors',
+      code: '2-04',
+      category: 'HUMAS',
+      categoryLabel: '2. Humas',
+      title: 'Lo-Fi Kelola Sponsor',
+      layoutType: 'Auth • Drawer Kanan',
+      description: 'Kotak Drawer di kanan. Area konten: 1 kotak persegi panjang di kanan atas (Tombol Tambah) dan 1 tabel bergaris di bawahnya.',
+      hiFiScreenId: 'HUMAS_SPONSORS',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="Humas"
+          menuItems={HUMAS_MENU}
+          activeMenu="Sponsor"
+          showLabels={lbl}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <LineBar thick width="w-2/5" showLabel={false} />
+            <BtnBox label="+ TAMBAH SPONSOR" solid className="h-6 text-[7.5px]" showLabel={lbl} />
+          </div>
+          <div className="border-2 border-black">
+            <div className="grid grid-cols-3 border-b-2 border-black bg-neutral-200 font-mono text-[7px] font-bold">
+              <div className="p-1 border-r border-black">{lbl ? 'Perusahaan' : 'C1'}</div>
+              <div className="p-1 border-r border-black">{lbl ? 'Kontak' : 'C2'}</div>
+              <div className="p-1">{lbl ? 'Jenis Sponsor' : 'C3'}</div>
+            </div>
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="grid grid-cols-3 border-b last:border-b-0 border-black h-5">
+                <div className="border-r border-black" />
+                <div className="border-r border-black" />
+                <div />
+              </div>
+            ))}
+          </div>
+        </RightDrawerFrame>
+      )
+    },
+    {
+      id: 'lofi-humas-talent',
+      code: '2-05',
+      category: 'HUMAS',
+      categoryLabel: '2. Humas',
+      title: 'Lo-Fi Lihat Informasi Talent',
+      layoutType: 'Auth • Drawer Kanan',
+      description: 'Kotak Drawer di kanan. Area konten: Tabel bergaris (Nama, Angkatan, Rating).',
+      hiFiScreenId: 'HUMAS_TALENT_INFO',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="Humas"
+          menuItems={HUMAS_MENU}
+          activeMenu="Info Talent"
+          showLabels={lbl}
+        >
+          <LineBar label="Direktori Talent Internal" thick width="w-1/2" showLabel={lbl} />
+          <div className="border-2 border-black">
+            <div className="grid grid-cols-3 border-b-2 border-black bg-neutral-200 font-mono text-[7px] font-bold">
+              <div className="p-1 border-r border-black">{lbl ? 'Nama' : 'C1'}</div>
+              <div className="p-1 border-r border-black text-center">{lbl ? 'Angkatan' : 'C2'}</div>
+              <div className="p-1 text-center">{lbl ? 'Rating' : 'C3'}</div>
+            </div>
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="grid grid-cols-3 border-b last:border-b-0 border-black h-5 items-center font-mono text-[7px]">
+                <div className="border-r border-black h-full" />
+                <div className="border-r border-black h-full flex items-center justify-center text-neutral-500">
+                  {lbl ? '2024' : ''}
+                </div>
+                <div className="text-center">{lbl ? '★ 4.9' : ''}</div>
+              </div>
+            ))}
+          </div>
+        </RightDrawerFrame>
+      )
+    },
+
+    // ========================================================================
+    // 3. HALAMAN SISI SDM / DIKLAT (DRAWER KANAN)
+    // ========================================================================
+    {
+      id: 'lofi-sdm-dashboard',
+      code: '3-01',
+      category: 'SDM',
+      categoryLabel: '3. SDM / Diklat',
+      title: 'Lo-Fi Dashboard SDM',
+      layoutType: 'Auth • Drawer Kanan',
+      description: 'Kotak Drawer di kanan. Area konten: 3 kotak persegi sejajar (Statistik) dan 1 tabel bergaris (Kegiatan butuh Plotting).',
+      hiFiScreenId: 'SDM_DASHBOARD',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="SDM / Diklat"
+          menuItems={SDM_MENU}
+          activeMenu="Dashboard"
+          showLabels={lbl}
+        >
+          <div className="grid grid-cols-3 gap-2">
+            {['Talent Aktif', 'Tugas Berjalan', 'Laporan Masuk'].map((t) => (
+              <div key={t} className="border-2 border-black h-16 p-1.5 flex flex-col items-center justify-center text-center">
+                <span className="font-mono text-xs font-black">00</span>
+                {lbl && <span className="font-mono text-[6.5px] uppercase leading-tight">{t}</span>}
+              </div>
+            ))}
+          </div>
+          <div className="border-2 border-black">
+            <div className="border-b-2 border-black bg-neutral-200 px-1.5 py-1 font-mono text-[7px] font-bold">
+              {lbl ? 'TABEL: KEGIATAN BUTUH PLOTTING' : 'TABLE HEADER'}
+            </div>
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="grid grid-cols-3 border-b last:border-b-0 border-black h-5">
+                <div className="border-r border-black" />
+                <div className="border-r border-black" />
+                <div />
+              </div>
+            ))}
+          </div>
+        </RightDrawerFrame>
+      )
+    },
+    {
+      id: 'lofi-sdm-users',
+      code: '3-02',
+      category: 'SDM',
+      categoryLabel: '3. SDM / Diklat',
+      title: 'Lo-Fi Manajemen User',
+      layoutType: 'Auth • Drawer Kanan',
+      description: 'Kotak Drawer di kanan. Area konten: 1 tombol di kanan atas, 1 tabel bergaris (Nama, Email, Role).',
+      hiFiScreenId: 'SDM_USER_MANAGEMENT',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="SDM / Diklat"
+          menuItems={SDM_MENU}
+          activeMenu="Manaj. User"
+          showLabels={lbl}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <LineBar thick width="w-2/5" showLabel={false} />
+            <BtnBox label="+ TAMBAH USER" solid className="h-6 text-[7.5px]" showLabel={lbl} />
+          </div>
+          <div className="border-2 border-black">
+            <div className="grid grid-cols-3 border-b-2 border-black bg-neutral-200 font-mono text-[7px] font-bold">
+              <div className="p-1 border-r border-black">{lbl ? 'Nama' : 'C1'}</div>
+              <div className="p-1 border-r border-black">{lbl ? 'Email' : 'C2'}</div>
+              <div className="p-1 text-center">{lbl ? 'Role' : 'C3'}</div>
+            </div>
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="grid grid-cols-3 border-b last:border-b-0 border-black h-5">
+                <div className="border-r border-black" />
+                <div className="border-r border-black" />
+                <div className="flex items-center justify-center">
+                  <span className="w-8 h-2 border border-black inline-block" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </RightDrawerFrame>
+      )
+    },
+    {
+      id: 'lofi-sdm-status-talent',
+      code: '3-03',
+      category: 'SDM',
+      categoryLabel: '3. SDM / Diklat',
+      title: 'Lo-Fi Kelola Status Talent',
+      layoutType: 'Auth • Drawer Kanan',
+      description: 'Kotak Drawer di kanan. Area konten: Tabel bergaris dengan 1 kolom berisi kotak kecil persegi panjang (mewakili toggle switch).',
+      hiFiScreenId: 'SDM_TALENT_LIST',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="SDM / Diklat"
+          menuItems={SDM_MENU}
+          activeMenu="Status Talent"
+          showLabels={lbl}
+        >
+          <LineBar label="Daftar Talent & Toggle Status" thick width="w-1/2" showLabel={lbl} />
+          <div className="border-2 border-black">
+            <div className="grid grid-cols-4 border-b-2 border-black bg-neutral-200 font-mono text-[7px] font-bold">
+              <div className="p-1 border-r border-black">{lbl ? 'Talent' : 'C1'}</div>
+              <div className="p-1 border-r border-black text-center">{lbl ? 'Aktif 30h' : 'C2'}</div>
+              <div className="p-1 border-r border-black text-center">{lbl ? 'Honor 30h' : 'C3'}</div>
+              <div className="p-1 text-center">{lbl ? 'Toggle' : 'SW'}</div>
+            </div>
+            {Array.from({ length: 5 }).map((_, i) => {
+              const on = i % 2 === 0;
+              return (
+                <div key={i} className="grid grid-cols-4 border-b last:border-b-0 border-black h-6 items-center">
+                  <div className="border-r border-black h-full" />
+                  <div className="border-r border-black h-full" />
+                  <div className="border-r border-black h-full" />
+                  <div className="flex items-center justify-center">
+                    <div
+                      className={`w-7 h-3 border border-black p-0.5 flex items-center ${
+                        on ? 'justify-end bg-neutral-800' : 'justify-start bg-white'
+                      }`}
+                    >
+                      <span
+                        className={`w-2 h-2 border border-black inline-block ${
+                          on ? 'bg-white' : 'bg-black'
+                        }`}
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </RightDrawerFrame>
+      )
+    },
+    {
+      id: 'lofi-sdm-plotting',
+      code: '3-04',
+      category: 'SDM',
+      categoryLabel: '3. SDM / Diklat',
+      title: 'Lo-Fi Plotting Talent',
+      layoutType: 'Auth • Drawer Kanan',
+      description: 'Kotak Drawer di kanan. Area konten: 1 kotak persegi panjang di atas (Info Kegiatan) dan 1 tabel di bawahnya. Di kolom paling kiri tabel, ada 10 kotak kecil (mewakili Checkbox), lalu ada tombol besar di kanan bawah.',
+      hiFiScreenId: 'SDM_PENUGASAN_MGMT',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="SDM / Diklat"
+          menuItems={SDM_MENU}
+          activeMenu="Plotting"
+          showLabels={lbl}
+        >
+          {/* 1 kotak persegi panjang di atas: Info Kegiatan */}
+          <div className="border-2 border-black p-2 bg-neutral-50 space-y-1">
+            <span className="font-mono text-[7.5px] font-bold uppercase block">
+              {lbl ? 'INFO DETAIL KEGIATAN' : 'INFO BOX'}
+            </span>
+            <LineBar width="w-3/4" showLabel={false} />
+          </div>
+          {/* Tabel dengan 10 kotak kecil Checkbox di kolom paling kiri */}
+          <div className="border-2 border-black">
+            <div className="grid grid-cols-12 border-b-2 border-black bg-neutral-200 font-mono text-[6.5px] font-bold">
+              <div className="col-span-2 p-0.5 border-r border-black text-center">[✓]</div>
+              <div className="col-span-5 p-0.5 border-r border-black">{lbl ? 'Nama Talent' : 'C1'}</div>
+              <div className="col-span-3 p-0.5 border-r border-black">{lbl ? 'Angkatan' : 'C2'}</div>
+              <div className="col-span-2 p-0.5 text-center">{lbl ? 'Rate' : 'C3'}</div>
+            </div>
+            {Array.from({ length: 10 }).map((_, i) => (
+              <div key={i} className="grid grid-cols-12 border-b last:border-b-0 border-black h-3 items-center">
+                <div className="col-span-2 border-r border-black h-full flex items-center justify-center">
+                  <span
+                    className={`w-2 h-2 border border-black inline-block ${
+                      i < 3 ? 'bg-black' : 'bg-white'
+                    }`}
+                  />
+                </div>
+                <div className="col-span-5 border-r border-black h-full" />
+                <div className="col-span-3 border-r border-black h-full" />
+                <div className="col-span-2 h-full" />
+              </div>
+            ))}
+          </div>
+          {/* Tombol besar di kanan bawah */}
+          <div className="flex justify-end">
+            <BtnBox label="SIMPAN PENUGASAN" solid className="h-7 px-3 text-[8px]" showLabel={lbl} />
+          </div>
+        </RightDrawerFrame>
+      )
+    },
+    {
+      id: 'lofi-sdm-validasi-laporan',
+      code: '3-05',
+      category: 'SDM',
+      categoryLabel: '3. SDM / Diklat',
+      title: 'Lo-Fi Validasi Laporan',
+      layoutType: 'Auth • Drawer Kanan',
+      description: 'Kotak Drawer di kanan. Area konten: Tabel bergaris dengan kolom tombol "Lihat Detail".',
+      hiFiScreenId: 'SDM_VALIDATION_MGMT',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="SDM / Diklat"
+          menuItems={SDM_MENU}
+          activeMenu="Val. Laporan"
+          showLabels={lbl}
+        >
+          <LineBar label="Daftar Laporan Kegiatan Talent" thick width="w-3/5" showLabel={lbl} />
+          <div className="border-2 border-black">
+            <div className="grid grid-cols-12 border-b-2 border-black bg-neutral-200 font-mono text-[7px] font-bold">
+              <div className="col-span-4 p-1 border-r border-black">{lbl ? 'Talent' : 'C1'}</div>
+              <div className="col-span-4 p-1 border-r border-black">{lbl ? 'Kegiatan' : 'C2'}</div>
+              <div className="col-span-4 p-1 text-center">{lbl ? 'Aksi' : 'BTN'}</div>
+            </div>
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="grid grid-cols-12 border-b last:border-b-0 border-black h-6 items-center">
+                <div className="col-span-4 border-r border-black h-full" />
+                <div className="col-span-4 border-r border-black h-full" />
+                <div className="col-span-4 flex items-center justify-center px-1">
+                  <span className="border border-black px-1.5 py-0.5 font-mono text-[6px] font-bold bg-white truncate">
+                    {lbl ? 'Lihat Detail' : 'BTN'}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </RightDrawerFrame>
+      )
+    },
+    {
+      id: 'lofi-sdm-modal-laporan',
+      code: '3-05M',
+      category: 'SDM',
+      categoryLabel: '3. SDM / Diklat',
+      title: 'Lo-Fi Modal Detail Laporan (Krusial)',
+      layoutType: 'Modal Tengah • Overlay',
+      isModal: true,
+      description: 'Kotak persegi di tengah. Isi: 1 kotak persegi besar (Area Foto), 3 baris garis panjang (Deskripsi), dan 2 kotak tombol di bawah (Setujui / Tolak).',
+      hiFiScreenId: 'SDM_VALIDATION_MGMT',
+      render: (lbl) => (
+        <ModalOverlayFrame modalTitle="MODAL DETAIL LAPORAN" showLabels={lbl}>
+          <CrossBox label="AREA FOTO BUKTI KEHADIRAN" className="h-24 w-full" showLabel={lbl} />
+          <div className="space-y-1.5 pt-1">
+            <LineBar label="Deskripsi baris 1" showLabel={lbl} />
+            <LineBar showLabel={false} />
+            <LineBar width="w-4/5" showLabel={false} />
+          </div>
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <BtnBox label="SETUJUI" solid className="h-7" showLabel={lbl} />
+            <BtnBox label="TOLAK" className="h-7" showLabel={lbl} />
+          </div>
+        </ModalOverlayFrame>
+      )
+    },
+
+    // ========================================================================
+    // 4. HALAMAN SISI TALENT (DRAWER KANAN)
+    // ========================================================================
+    {
+      id: 'lofi-talent-dashboard',
+      code: '4-01',
+      category: 'TALENT',
+      categoryLabel: '4. Talent',
+      title: 'Lo-Fi Dashboard Talent',
+      layoutType: 'Auth • Drawer Kanan',
+      description: 'Kotak Drawer di kanan. Area konten: 3 kotak persegi sejajar (Statistik) dan 1 tabel/list di bawahnya (Agenda terdekat).',
+      hiFiScreenId: 'TALENT_DASHBOARD',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="Talent"
+          menuItems={TALENT_MENU}
+          activeMenu="Dashboard"
+          showLabels={lbl}
+        >
+          <div className="grid grid-cols-3 gap-2">
+            {['Tugas Aktif', 'Rating', 'Total Honor'].map((t) => (
+              <div key={t} className="border-2 border-black h-16 p-1.5 flex flex-col items-center justify-center text-center">
+                <span className="font-mono text-xs font-black">00</span>
+                {lbl && <span className="font-mono text-[6.5px] uppercase leading-tight">{t}</span>}
+              </div>
+            ))}
+          </div>
+          <div className="border-2 border-black divide-y divide-black">
+            <div className="bg-neutral-200 px-2 py-1 font-mono text-[7px] font-bold">
+              {lbl ? 'LIST AGENDA TERDEKAT' : 'LIST'}
+            </div>
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="px-2 py-1.5 flex items-center justify-between gap-2">
+                <span className="h-1.5 bg-neutral-700 w-3/5 inline-block" />
+                <span className="h-2 border border-black w-1/4 inline-block" />
+              </div>
+            ))}
+          </div>
+        </RightDrawerFrame>
+      )
+    },
+    {
+      id: 'lofi-talent-assignments',
+      code: '4-02',
+      category: 'TALENT',
+      categoryLabel: '4. Talent',
+      title: 'Lo-Fi Penugasan Saya',
+      layoutType: 'Auth • Drawer Kanan',
+      description: 'Kotak Drawer di kanan. Area konten: Tabel bergaris (Kegiatan, Tanggal, Status).',
+      hiFiScreenId: 'TALENT_ASSIGNMENTS',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="Talent"
+          menuItems={TALENT_MENU}
+          activeMenu="Penugasan"
+          showLabels={lbl}
+        >
+          <LineBar label="Daftar Penugasan Saya" thick width="w-1/2" showLabel={lbl} />
+          <div className="border-2 border-black">
+            <div className="grid grid-cols-3 border-b-2 border-black bg-neutral-200 font-mono text-[7px] font-bold">
+              <div className="p-1 border-r border-black">{lbl ? 'Kegiatan' : 'C1'}</div>
+              <div className="p-1 border-r border-black text-center">{lbl ? 'Tanggal' : 'C2'}</div>
+              <div className="p-1 text-center">{lbl ? 'Status' : 'C3'}</div>
+            </div>
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="grid grid-cols-3 border-b last:border-b-0 border-black h-5 items-center">
+                <div className="border-r border-black h-full" />
+                <div className="border-r border-black h-full" />
+                <div className="flex items-center justify-center">
+                  <span className="w-10 h-2 border border-black inline-block" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </RightDrawerFrame>
+      )
+    },
+    {
+      id: 'lofi-talent-detail',
+      code: '4-03',
+      category: 'TALENT',
+      categoryLabel: '4. Talent',
+      title: 'Lo-Fi Detail Penugasan',
+      layoutType: 'Auth • Drawer Kanan',
+      description: 'Kotak Drawer di kanan. Area konten: 4 baris garis panjang (Info tugas), dan 2 kotak persegi panjang besar sejajar di bawah (Tombol Terima & Tolak).',
+      hiFiScreenId: 'TALENT_DETAIL',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="Talent"
+          menuItems={TALENT_MENU}
+          activeMenu="Penugasan"
+          showLabels={lbl}
+        >
+          <div className="border-2 border-black p-3 space-y-2.5">
+            <LineBar label="1. Nama Kegiatan" thick showLabel={lbl} />
+            <LineBar label="2. Tanggal & Waktu" showLabel={lbl} />
+            <LineBar label="3. Lokasi / Venue" showLabel={lbl} />
+            <LineBar label="4. Instruksi & Dresscode" showLabel={lbl} />
+          </div>
+          <div className="grid grid-cols-2 gap-2.5 pt-2">
+            <BtnBox label="TERIMA TUGAS" solid className="h-11 text-[8.5px]" showLabel={lbl} />
+            <BtnBox label="TOLAK TUGAS" className="h-11 text-[8.5px]" showLabel={lbl} />
+          </div>
+        </RightDrawerFrame>
+      )
+    },
+    {
+      id: 'lofi-talent-report',
+      code: '4-04',
+      category: 'TALENT',
+      categoryLabel: '4. Talent',
+      title: 'Lo-Fi Buat Laporan',
+      layoutType: 'Auth • Drawer Kanan',
+      description: 'Kotak Drawer di kanan. Area konten: 1 kotak putus-putus besar (Area Upload Foto), 1 kotak persegi panjang (Deskripsi), dan 1 tombol di bawah.',
+      hiFiScreenId: 'TALENT_REPORT_FORM',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="Talent"
+          menuItems={TALENT_MENU}
+          activeMenu="Penugasan"
+          showLabels={lbl}
+        >
+          <DashedUploadBox label="AREA UPLOAD FOTO BUKTI KEHADIRAN" className="h-24" showLabel={lbl} />
+          <InputBox label="Deskripsi Pelaksanaan Kegiatan" tall showLabel={lbl} />
+          <BtnBox label="KIRIM LAPORAN" solid className="w-full h-7" showLabel={lbl} />
+        </RightDrawerFrame>
+      )
+    },
+    {
+      id: 'lofi-talent-history',
+      code: '4-05',
+      category: 'TALENT',
+      categoryLabel: '4. Talent',
+      title: 'Lo-Fi Riwayat (Tab)',
+      layoutType: 'Auth • Drawer Kanan',
+      description: 'Kotak Drawer di kanan. Area konten: 2 kotak kecil di atas (Tombol Tab Kegiatan / Honor) dan 1 tabel bergaris di bawahnya.',
+      hiFiScreenId: 'TALENT_HISTORY',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="Talent"
+          menuItems={TALENT_MENU}
+          activeMenu="Riwayat"
+          showLabels={lbl}
+        >
+          {/* 2 kotak kecil di atas: Tab Kegiatan / Honor */}
+          <div className="flex items-center gap-1.5">
+            <BtnBox label="TAB KEGIATAN" solid className="h-6 text-[7.5px]" showLabel={lbl} />
+            <BtnBox label="TAB HONOR" className="h-6 text-[7.5px]" showLabel={lbl} />
+          </div>
+          <div className="border-2 border-black">
+            <div className="grid grid-cols-4 border-b-2 border-black bg-neutral-200 font-mono text-[7px] font-bold">
+              <div className="p-1 border-r border-black">{lbl ? 'Kegiatan' : 'C1'}</div>
+              <div className="p-1 border-r border-black">{lbl ? 'Tanggal' : 'C2'}</div>
+              <div className="p-1 border-r border-black">{lbl ? 'Status' : 'C3'}</div>
+              <div className="p-1 text-center">{lbl ? 'Aksi' : 'C4'}</div>
+            </div>
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="grid grid-cols-4 border-b last:border-b-0 border-black h-5">
+                <div className="border-r border-black" />
+                <div className="border-r border-black" />
+                <div className="border-r border-black" />
+                <div />
+              </div>
+            ))}
+          </div>
+        </RightDrawerFrame>
+      )
+    },
+    {
+      id: 'lofi-talent-profile',
+      code: '4-06',
+      category: 'TALENT',
+      categoryLabel: '4. Talent',
+      title: 'Lo-Fi Profil & Portofolio',
+      layoutType: 'Auth • Drawer Kanan',
+      description: 'Kotak Drawer di kanan. Area konten: 3 kotak input profil, 1 kotak putus-putus (Upload Portofolio), dan 1 tombol simpan.',
+      hiFiScreenId: 'TALENT_RATING_PROFILE',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="Talent"
+          menuItems={TALENT_MENU}
+          activeMenu="Profil"
+          showLabels={lbl}
+        >
+          <div className="space-y-1.5">
+            <InputBox label="1. Nama / Spesialisasi" showLabel={lbl} />
+            <InputBox label="2. Email / No. Telp" showLabel={lbl} />
+            <InputBox label="3. Bio / Keahlian" showLabel={lbl} />
+          </div>
+          <DashedUploadBox label="UPLOAD PORTOFOLIO (FOTO/VIDEO/SERTIFIKAT)" className="h-16" showLabel={lbl} />
+          <div className="flex justify-end">
+            <BtnBox label="SIMPAN" solid className="w-24 h-7" showLabel={lbl} />
+          </div>
+        </RightDrawerFrame>
+      )
+    },
+
+    // ========================================================================
+    // 5. HALAMAN SISI BENDAHARA (DRAWER KANAN)
+    // ========================================================================
+    {
+      id: 'lofi-bendahara-dashboard',
+      code: '5-01',
+      category: 'BENDAHARA',
+      categoryLabel: '5. Bendahara',
+      title: 'Lo-Fi Dashboard Bendahara',
+      layoutType: 'Auth • Drawer Kanan',
+      description: 'Kotak Drawer di kanan. Area konten: 3 kotak persegi sejajar (Statistik) dan 1 tabel di bawahnya.',
+      hiFiScreenId: 'BENDAHARA_DASHBOARD',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="Bendahara"
+          menuItems={BENDAHARA_MENU}
+          activeMenu="Dashboard"
+          showLabels={lbl}
+        >
+          <div className="grid grid-cols-3 gap-2">
+            {['Penerimaan', 'Tagihan Menunggu', 'Sudah Dibayar'].map((t) => (
+              <div key={t} className="border-2 border-black h-16 p-1.5 flex flex-col items-center justify-center text-center">
+                <span className="font-mono text-xs font-black">Rp</span>
+                {lbl && <span className="font-mono text-[6.5px] uppercase leading-tight">{t}</span>}
+              </div>
+            ))}
+          </div>
+          <div className="border-2 border-black">
+            <div className="grid grid-cols-4 border-b-2 border-black bg-neutral-200 font-mono text-[7px] font-bold">
+              <div className="p-1 border-r border-black">{lbl ? 'Talent' : 'C1'}</div>
+              <div className="p-1 border-r border-black">{lbl ? 'Kegiatan' : 'C2'}</div>
+              <div className="p-1 border-r border-black">{lbl ? 'Nominal' : 'C3'}</div>
+              <div className="p-1 text-center">{lbl ? 'Status' : 'C4'}</div>
+            </div>
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="grid grid-cols-4 border-b last:border-b-0 border-black h-5">
+                <div className="border-r border-black" />
+                <div className="border-r border-black" />
+                <div className="border-r border-black" />
+                <div />
+              </div>
+            ))}
+          </div>
+        </RightDrawerFrame>
+      )
+    },
+    {
+      id: 'lofi-bendahara-payments',
+      code: '5-02',
+      category: 'BENDAHARA',
+      categoryLabel: '5. Bendahara',
+      title: 'Lo-Fi Kelola Pembayaran',
+      layoutType: 'Auth • Drawer Kanan',
+      description: 'Kotak Drawer di kanan. Area konten: Tabel bergaris dengan tombol "Proses" di setiap baris.',
+      hiFiScreenId: 'BENDAHARA_PAYMENT_LIST',
+      render: (lbl) => (
+        <RightDrawerFrame
+          roleTitle="Bendahara"
+          menuItems={BENDAHARA_MENU}
+          activeMenu="Pembayaran"
+          showLabels={lbl}
+        >
+          <LineBar label="Daftar Tagihan Honor Tervalidasi SDM" thick width="w-3/5" showLabel={lbl} />
+          <div className="border-2 border-black">
+            <div className="grid grid-cols-12 border-b-2 border-black bg-neutral-200 font-mono text-[7px] font-bold">
+              <div className="col-span-4 p-1 border-r border-black">{lbl ? 'Nama Talent' : 'C1'}</div>
+              <div className="col-span-3 p-1 border-r border-black">{lbl ? 'Fee Kotor' : 'C2'}</div>
+              <div className="col-span-2 p-1 border-r border-black">{lbl ? 'Status' : 'C3'}</div>
+              <div className="col-span-3 p-1 text-center">{lbl ? 'Aksi' : 'BTN'}</div>
+            </div>
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="grid grid-cols-12 border-b last:border-b-0 border-black h-6 items-center">
+                <div className="col-span-4 border-r border-black h-full" />
+                <div className="col-span-3 border-r border-black h-full" />
+                <div className="col-span-2 border-r border-black h-full" />
+                <div className="col-span-3 flex items-center justify-center px-1">
+                  <span className="border border-black bg-black text-white px-1.5 py-0.5 font-mono text-[6px] font-bold">
+                    {lbl ? 'Proses' : 'BTN'}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </RightDrawerFrame>
+      )
+    },
+    {
+      id: 'lofi-bendahara-modal-payment',
+      code: '5-02M',
+      category: 'BENDAHARA',
+      categoryLabel: '5. Bendahara',
+      title: 'Lo-Fi Modal Pembayaran (Krusial)',
+      layoutType: 'Modal Tengah • Overlay',
+      isModal: true,
+      description: 'Kotak persegi di tengah. Isi: 3 baris garis (Rincian Fee & Honor), 1 kotak putus-putus (Upload Bukti), dan 1 tombol "Verifikasi".',
+      hiFiScreenId: 'BENDAHARA_PAYMENT_LIST',
+      render: (lbl) => (
+        <ModalOverlayFrame modalTitle="MODAL PROSES PEMBAYARAN" showLabels={lbl}>
+          <div className="border border-black p-2 bg-neutral-50 space-y-1.5">
+            <LineBar label="1. Fee Kotor" showLabel={lbl} />
+            <LineBar label="2. Potongan 10%" showLabel={lbl} />
+            <LineBar label="3. Honor Bersih" thick showLabel={lbl} />
+          </div>
+          <DashedUploadBox label="UPLOAD BUKTI TRANSFER" className="h-16" showLabel={lbl} />
+          <BtnBox label="VERIFIKASI" solid className="w-full h-7" showLabel={lbl} />
+        </ModalOverlayFrame>
+      )
+    }
+  ];
+
+  const categories: { key: CategoryKey; label: string; count: number }[] = [
+    { key: 'ALL', label: 'Semua', count: items.length },
+    { key: 'AUTH', label: 'Auth & Profil', count: items.filter((i) => i.category === 'AUTH').length },
+    { key: 'GUEST', label: '1A. Publik', count: items.filter((i) => i.category === 'GUEST').length },
+    { key: 'EXTERNAL', label: '1B. External', count: items.filter((i) => i.category === 'EXTERNAL').length },
+    { key: 'HUMAS', label: '2. Humas', count: items.filter((i) => i.category === 'HUMAS').length },
+    { key: 'SDM', label: '3. SDM / Diklat', count: items.filter((i) => i.category === 'SDM').length },
+    { key: 'TALENT', label: '4. Talent', count: items.filter((i) => i.category === 'TALENT').length },
+    { key: 'BENDAHARA', label: '5. Bendahara', count: items.filter((i) => i.category === 'BENDAHARA').length }
+  ];
+
+  const visibleItems =
+    activeCategory === 'ALL' ? items : items.filter((i) => i.category === activeCategory);
 
   return (
-    <div className="min-h-screen bg-white text-black font-sans p-4 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-8">
-      {/* PAGE HEADER */}
-      <div className="border-b-2 border-black pb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div className="min-h-screen bg-white text-black font-sans p-4 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-6">
+      {/* HEADER */}
+      <div className="border-b-2 border-black pb-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="border border-black px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider bg-white">
-              LO-FI STRUCTURAL BLUEPRINT
+          <div className="flex flex-wrap items-center gap-2 mb-2">
+            <span className="border-2 border-black px-2 py-0.5 font-mono text-[10px] font-bold uppercase bg-black text-white">
+              LOW-FIDELITY WIREFRAME
             </span>
-            <span className="font-mono text-xs text-slate-500">
-              Iterasi Visual Positioning
+            <span className="border border-black px-2 py-0.5 font-mono text-[10px] font-bold">
+              {items.length} LAYAR &amp; MODAL KRUSIAL
+            </span>
+            <span className="font-mono text-[10px] text-neutral-600">
+              Mode Monokrom B/W • Siap Referensi Figma
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold font-mono tracking-tight text-black uppercase">
-            Panduan Tata Letak & Posisi Komponen (Lo-Fi)
+          <h1 className="text-2xl sm:text-3xl font-black font-mono tracking-tight uppercase">
+            Katalog Wireframe Low-Fidelity (Lo-Fi)
           </h1>
-          <p className="text-sm text-slate-700 mt-1 max-w-3xl leading-relaxed">
-            Halaman ini menampilkan gambaran struktur spasial (*layout positioning*) dari seluruh area komponen utama aplikasi: Tampilan Publik (Navbar, Body, Footer), Tampilan Dashboard (Drawer Sidebar, Content), serta Halaman Form & Modal. Desain disajikan dalam mode garis luar murni (*low-fidelity monochrome*) tanpa isian warna penuh.
+          <p className="text-xs sm:text-sm text-neutral-700 mt-1 max-w-3xl leading-relaxed">
+            Seluruh tata letak hitam-putih untuk halaman Autentikasi &amp; Profil, Publik (Navbar Atas), External, Humas, SDM/Diklat, Talent, dan Bendahara (Drawer Kanan), beserta 3 Modal Krusial.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <button
-            onClick={() => setShowAnnotations(!showAnnotations)}
-            className={`font-mono text-xs font-bold px-3 py-2 border-2 border-black cursor-pointer transition-all flex items-center gap-1.5 ${
-              showAnnotations ? 'bg-black text-white' : 'bg-white text-black hover:bg-slate-100'
+            type="button"
+            onClick={() => setShowLabels(!showLabels)}
+            className={`font-mono text-[11px] font-bold px-3 py-2 border-2 border-black cursor-pointer transition-colors flex items-center gap-1.5 ${
+              showLabels ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100'
             }`}
           >
-            <Info className="w-4 h-4" />
-            {showAnnotations ? 'Sembunyikan Catatan Posisi' : 'Tampilkan Catatan Posisi'}
+            <Info className="w-3.5 h-3.5" />
+            {showLabels ? 'Label: ON' : 'Label: OFF'}
           </button>
 
           <button
-            onClick={onBackToApp}
-            className="font-mono text-xs font-bold px-4 py-2 border-2 border-black bg-white hover:bg-black hover:text-white text-black transition-all cursor-pointer flex items-center gap-2"
+            type="button"
+            onClick={() => setColumns(columns === 2 ? 1 : 2)}
+            className="font-mono text-[11px] font-bold px-3 py-2 border-2 border-black bg-white hover:bg-neutral-100 text-black cursor-pointer transition-colors hidden md:flex items-center gap-1.5"
+            title="Ubah tampilan 1 kolom / 2 kolom"
           >
-            <ArrowLeft className="w-4 h-4" />
-            Kembali ke Aplikasi Utama
+            {columns === 2 ? <Square className="w-3.5 h-3.5" /> : <Columns className="w-3.5 h-3.5" />}
+            {columns === 2 ? '1 Kolom' : '2 Kolom'}
+          </button>
+
+          <button
+            type="button"
+            onClick={onBackToApp}
+            className="font-mono text-[11px] font-bold px-3.5 py-2 border-2 border-black bg-white hover:bg-black hover:text-white text-black transition-colors cursor-pointer flex items-center gap-1.5"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Kembali ke Aplikasi
           </button>
         </div>
       </div>
 
-      {/* TABS NAVIGATION */}
-      <div className="flex flex-wrap gap-2 border-b border-black pb-3">
-        <button
-          onClick={() => setActiveTab('ALL')}
-          className={`font-mono text-xs font-bold px-3 py-2 border-2 border-black cursor-pointer transition-all ${
-            activeTab === 'ALL' ? 'bg-black text-white' : 'bg-white text-black hover:bg-slate-100'
-          }`}
-        >
-          Semua Blueprint Layout
-        </button>
-        <button
-          onClick={() => setActiveTab('PUBLIC')}
-          className={`font-mono text-xs font-bold px-3 py-2 border-2 border-black cursor-pointer transition-all ${
-            activeTab === 'PUBLIC' ? 'bg-black text-white' : 'bg-white text-black hover:bg-slate-100'
-          }`}
-        >
-          1. Tampilan Umum (Publik)
-        </button>
-        <button
-          onClick={() => setActiveTab('DASHBOARD')}
-          className={`font-mono text-xs font-bold px-3 py-2 border-2 border-black cursor-pointer transition-all ${
-            activeTab === 'DASHBOARD' ? 'bg-black text-white' : 'bg-white text-black hover:bg-slate-100'
-          }`}
-        >
-          2. Dashboard (Drawer Sidebar)
-        </button>
-        <button
-          onClick={() => setActiveTab('FORM_MODAL')}
-          className={`font-mono text-xs font-bold px-3 py-2 border-2 border-black cursor-pointer transition-all ${
-            activeTab === 'FORM_MODAL' ? 'bg-black text-white' : 'bg-white text-black hover:bg-slate-100'
-          }`}
-        >
-          3. Form & Modal Window
-        </button>
-        <button
-          onClick={() => setActiveTab('TABLE_DRAWER')}
-          className={`font-mono text-xs font-bold px-3 py-2 border-2 border-black cursor-pointer transition-all ${
-            activeTab === 'TABLE_DRAWER' ? 'bg-black text-white' : 'bg-white text-black hover:bg-slate-100'
-          }`}
-        >
-          4. Data List & Slide-over Drawer
-        </button>
-      </div>
-
-      {/* SECTION 1: TAMPILAN UMUM (PUBLIC PAGE LAYOUT) */}
-      {(activeTab === 'ALL' || activeTab === 'PUBLIC') && (
-        <section className="space-y-4 border-2 border-black p-4 sm:p-6 bg-white">
-          <div className="flex justify-between items-start border-b border-black pb-3">
-            <div>
-              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
-                STRUKTUR 01
-              </span>
-              <h2 className="text-xl font-bold font-mono text-black uppercase">
-                1. Tampilan Umum Publik (Navbar, Body Content / Hero & Footer)
-              </h2>
-            </div>
-            {showAnnotations && (
-              <span className="font-mono text-[11px] border border-black px-2 py-1 bg-white text-black">
-                Posisi: Vertical Flow (Header → Main Body → Footer)
-              </span>
-            )}
-          </div>
-
-          <p className="text-xs text-slate-700 font-mono">
-            Struktur umum portal publik tanpa isian konten berat. Menampilkan hierarki posisi Navbar Atas (Sticky), Area Hero/Section Kosong, serta Footer Bawah.
-          </p>
-
-          {/* WIREFRAME DISPLAY CONTAINER */}
-          <div className="border-2 border-black bg-white p-3 sm:p-4 space-y-4 font-mono text-xs">
-            {/* A. NAVBAR WIREFRAME */}
-            <div className="border-2 border-black p-3 bg-white flex justify-between items-center relative">
-              <div className="flex items-center gap-3">
-                <div className="border border-black px-2 py-1 font-bold">
-                  [ BRAND LOGO ]
-                </div>
-                <div className="hidden sm:flex gap-2 text-[11px]">
-                  <span className="border border-black border-dashed px-2 py-0.5">[ NAV LINK 1 ]</span>
-                  <span className="border border-black border-dashed px-2 py-0.5">[ NAV LINK 2 ]</span>
-                  <span className="border border-black border-dashed px-2 py-0.5">[ NAV LINK 3 ]</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="border border-black px-2 py-1 text-[11px] font-bold">[ LOGIN / ACTION BUTTON ]</span>
-              </div>
-              {showAnnotations && (
-                <span className="absolute -top-3 left-4 bg-black text-white text-[9px] px-1.5 font-mono">
-                  COMP 1.1: NAVBAR (Height: ~60px, Sticky Top z-40)
-                </span>
-              )}
-            </div>
-
-            {/* B. BODY CONTENT (HERO & SECTION BLOCKS) */}
-            <div className="space-y-4 relative border border-dashed border-black p-3">
-              {showAnnotations && (
-                <span className="absolute -top-3 left-4 bg-black text-white text-[9px] px-1.5 font-mono">
-                  COMP 1.2: MAIN BODY CONTAINER (Flex-1)
-                </span>
-              )}
-
-              {/* HERO SECTION PLACEHOLDER */}
-              <div className="border-2 border-black p-6 bg-white space-y-4 text-center">
-                <div className="border border-black max-w-xl mx-auto py-2 font-bold text-sm">
-                  [ HERO HEADLINE TEXT PLACEHOLDER ]
-                </div>
-                <div className="border border-dashed border-slate-400 max-w-md mx-auto py-1 text-[11px] text-slate-600">
-                  [ HERO SUBTITLE DESCRIPTIVE TEXT ]
-                </div>
-                <div className="flex justify-center gap-2 pt-2">
-                  <div className="border-2 border-black px-3 py-1 font-bold text-[11px]">[ PRIMARY CTA BUTTON ]</div>
-                  <div className="border border-black px-3 py-1 text-[11px]">[ SECONDARY BUTTON ]</div>
-                </div>
-                <WireframeBox label="[ HERO BANNER / CAROUSEL MEDIA BOX ]" sublabel="Rasio 16:9 / Dynamic Banner Holder" height="h-36" />
-              </div>
-
-              {/* SECTIONS GRID (EMPTY CONTENT) */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <WireframeBox label="[ SECTION CARD 1 ]" sublabel="Empty Content Slot" height="h-28" />
-                <WireframeBox label="[ SECTION CARD 2 ]" sublabel="Empty Content Slot" height="h-28" />
-                <WireframeBox label="[ SECTION CARD 3 ]" sublabel="Empty Content Slot" height="h-28" />
-              </div>
-            </div>
-
-            {/* C. FOOTER WIREFRAME */}
-            <div className="border-2 border-black p-4 bg-white flex flex-col sm:flex-row justify-between items-center gap-3 relative">
-              <div className="border border-black px-2 py-1 text-[11px]">
-                [ FOOTER BRAND & COPYRIGHT INFO ]
-              </div>
-              <div className="flex gap-2 text-[10px]">
-                <span className="border border-dashed border-black px-2 py-0.5">[ LINK FOOTER 1 ]</span>
-                <span className="border border-dashed border-black px-2 py-0.5">[ LINK FOOTER 2 ]</span>
-                <span className="border border-dashed border-black px-2 py-0.5">[ SOCIAL MEDIA ]</span>
-              </div>
-              {showAnnotations && (
-                <span className="absolute -top-3 left-4 bg-black text-white text-[9px] px-1.5 font-mono">
-                  COMP 1.3: FOOTER (Bottom Fixed/Flow)
-                </span>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* SECTION 2: DASHBOARD (DRAWER SIDEBAR & CONTENT) */}
-      {(activeTab === 'ALL' || activeTab === 'DASHBOARD') && (
-        <section className="space-y-4 border-2 border-black p-4 sm:p-6 bg-white">
-          <div className="flex justify-between items-start border-b border-black pb-3">
-            <div>
-              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
-                STRUKTUR 02
-              </span>
-              <h2 className="text-xl font-bold font-mono text-black uppercase">
-                2. Tampilan Dashboard (Header Atas, Drawer Sidebar Navigasi, & Empty Grid Content)
-              </h2>
-            </div>
-            {showAnnotations && (
-              <span className="font-mono text-[11px] border border-black px-2 py-1 bg-white text-black">
-                Posisi: Header Top + Sidebar Left + Flexible Main Area
-              </span>
-            )}
-          </div>
-
-          <p className="text-xs text-slate-700 font-mono">
-            Layout aplikasi internal pengurus (SDM, Humas, Bendahara, Talent) yang terdiri dari Header Bar Atas, Drawer Sidebar Kiri (bisa diciutkan/diperluas), dan Area Kerja Utama.
-          </p>
-
-          {/* DASHBOARD WIREFRAME CONTAINER */}
-          <div className="border-2 border-black bg-white font-mono text-xs space-y-2 p-2 sm:p-3">
-            {/* HEADER BAR */}
-            <div className="border-2 border-black p-2.5 bg-white flex justify-between items-center relative">
-              <div className="flex items-center gap-2">
-                <span className="border border-black px-2 py-0.5 font-bold">[ SYSTEM LOGO ]</span>
-                <span className="border border-dashed border-slate-400 px-2 py-0.5 text-[10px] text-slate-600 font-mono">
-                  [ SIM PENUGASAN DUTA WISATA ]
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="border border-black px-2 py-0.5 text-[10px] font-bold">[ NOTIF (BELL) ]</span>
-                <span className="border border-black px-2 py-0.5 text-[10px] font-bold">[ PROFILE CARD ]</span>
-              </div>
-              {showAnnotations && (
-                <span className="absolute -top-2.5 left-4 bg-black text-white text-[8px] px-1 font-mono">
-                  COMP 2.1: DASHBOARD HEADER BAR (Fixed Top)
-                </span>
-              )}
-            </div>
-
-            {/* DASHBOARD BODY (SIDEBAR + MAIN CONTENT) */}
-            <div className="flex flex-col md:flex-row gap-2 min-h-[380px]">
-              {/* SIDEBAR DRAWER */}
-              <div className="w-full md:w-64 border-2 border-black p-3 space-y-3 bg-white relative shrink-0">
-                <div className="border border-black p-1.5 text-center font-bold text-[11px]">
-                  [ DRAWER TOGGLE HEADER ]
-                </div>
-                <div className="space-y-1.5 pt-1">
-                  <div className="border-2 border-black p-1.5 text-[11px] font-bold bg-white flex justify-between">
-                    <span>[ MENU ITEM 1 ]</span>
-                    <span>→</span>
-                  </div>
-                  <div className="border border-slate-400 p-1.5 text-[11px] flex justify-between">
-                    <span>[ MENU ITEM 2 ]</span>
-                    <span>→</span>
-                  </div>
-                  <div className="border border-slate-400 p-1.5 text-[11px] flex justify-between">
-                    <span>[ MENU ITEM 3 ]</span>
-                    <span>→</span>
-                  </div>
-                  <div className="border border-slate-400 p-1.5 text-[11px] flex justify-between">
-                    <span>[ MENU ITEM 4 ]</span>
-                    <span>→</span>
-                  </div>
-                </div>
-                <div className="border-t border-black pt-3 space-y-1">
-                  <div className="border border-dashed border-black p-1 text-[10px] text-center">[ USER SETTINGS ]</div>
-                  <div className="border border-black p-1 text-[10px] text-center font-bold">[ LOGOUT ACTION ]</div>
-                </div>
-
-                {showAnnotations && (
-                  <span className="absolute -top-2.5 left-2 bg-black text-white text-[8px] px-1 font-mono">
-                    COMP 2.2: DRAWER SIDEBAR (Width: 256px / Collapsible)
-                  </span>
-                )}
-              </div>
-
-              {/* MAIN CONTENT AREA */}
-              <div className="flex-1 border-2 border-black p-3 space-y-3 bg-white relative">
-                {/* BREADCRUMB & PAGE TITLE */}
-                <div className="border border-dashed border-black p-2 flex justify-between items-center">
-                  <div>
-                    <span className="text-[10px] text-slate-500 block">[ BREADCRUMBS: DASHBOARD / UTAMA ]</span>
-                    <span className="font-bold text-xs uppercase">[ PAGE TITLE PLACEHOLDER ]</span>
-                  </div>
-                  <div className="border border-black px-2 py-1 text-[10px] font-bold">
-                    [ ACTION BUTTON ]
-                  </div>
-                </div>
-
-                {/* STAT CARDS ROW (EMPTY) */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <WireframeBox label="[ METRIC CARD 1 ]" sublabel="Angka / Label Stat" height="h-20" />
-                  <WireframeBox label="[ METRIC CARD 2 ]" sublabel="Angka / Label Stat" height="h-20" />
-                  <WireframeBox label="[ METRIC CARD 3 ]" sublabel="Angka / Label Stat" height="h-20" />
-                </div>
-
-                {/* MAIN DASHBOARD CONTENT GRID (EMPTY) */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-                  <WireframeBox label="[ DASHBOARD CONTENT PANEL A ]" sublabel="Tabel / Grafik Kosong" height="h-36" />
-                  <WireframeBox label="[ DASHBOARD CONTENT PANEL B ]" sublabel="Form / Aktivitas Kosong" height="h-36" />
-                </div>
-
-                {showAnnotations && (
-                  <span className="absolute -top-2.5 left-2 bg-black text-white text-[8px] px-1 font-mono">
-                    COMP 2.3: MAIN CONTENT WORKSPACE (Flex-1)
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* SECTION 3: FORM & MODAL DIALOG COMPONENT */}
-      {(activeTab === 'ALL' || activeTab === 'FORM_MODAL') && (
-        <section className="space-y-4 border-2 border-black p-4 sm:p-6 bg-white">
-          <div className="flex justify-between items-start border-b border-black pb-3">
-            <div>
-              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
-                STRUKTUR 03
-              </span>
-              <h2 className="text-xl font-bold font-mono text-black uppercase">
-                3. Halaman Component Form & Modal Popup Overlay
-              </h2>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setShowMockModal(!showMockModal)}
-                className="font-mono text-xs font-bold px-3 py-1 border-2 border-black bg-white hover:bg-black hover:text-white transition-all cursor-pointer"
-              >
-                {showMockModal ? 'Tutup Simulasikan Modal' : 'Uji Buka Modal Overlay'}
-              </button>
-            </div>
-          </div>
-
-          <p className="text-xs text-slate-700 font-mono">
-            Struktur tata letak untuk Formulir Input Data (Input Text, Select, Upload File) serta Modal Dialog yang muncul melayang di atas konten (*Modal Overlay Backdrop*).
-          </p>
-
-          {/* FORM WIREFRAME CONTAINER */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 font-mono text-xs">
-            {/* INLINE FORM CONTAINER */}
-            <div className="border-2 border-black p-4 space-y-3 bg-white relative">
-              <div className="border-b border-black pb-2 flex justify-between items-center">
-                <span className="font-bold text-xs uppercase">[ FORM CARD HEADER TITLE ]</span>
-                <span className="text-[10px] border border-black px-1.5 py-0.5">[ STATUS BADGE ]</span>
-              </div>
-
-              <div className="space-y-2.5 pt-1">
-                {/* FIELD 1 */}
-                <div className="space-y-1">
-                  <span className="text-[10px] font-bold block">[ LABEL INPUT 1: Nama Kegiatan / User ]</span>
-                  <div className="border border-black p-2 bg-white text-slate-500 text-[11px]">
-                    [ INPUT FIELD PLACEHOLDER OUTLINE ]
-                  </div>
-                </div>
-
-                {/* FIELD 2 GRID */}
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="space-y-1">
-                    <span className="text-[10px] font-bold block">[ LABEL INPUT 2: Tanggal ]</span>
-                    <div className="border border-black p-2 bg-white text-slate-500 text-[11px]">
-                      [ DATE PICKER BOX ]
-                    </div>
-                  </div>
-                  <div className="space-y-1">
-                    <span className="text-[10px] font-bold block">[ LABEL INPUT 3: Kategori ]</span>
-                    <div className="border border-black p-2 bg-white text-slate-500 text-[11px]">
-                      [ DROPDOWN SELECT ▼ ]
-                    </div>
-                  </div>
-                </div>
-
-                {/* FIELD 3 TEXTAREA */}
-                <div className="space-y-1">
-                  <span className="text-[10px] font-bold block">[ LABEL INPUT 4: Deskripsi Laporan / LPJ ]</span>
-                  <div className="border border-black p-3 bg-white text-slate-500 text-[11px] h-20">
-                    [ TEXTAREA FIELD PLACEHOLDER ]
-                  </div>
-                </div>
-
-                {/* FIELD 4 FILE UPLOAD BOX */}
-                <WireframeBox label="[ BUKTI / DOCUMENT FILE UPLOAD DROPZONE ]" sublabel="Klik atau Drag & Drop Berkas" height="h-20" />
-
-                {/* FORM ACTIONS ROW */}
-                <div className="flex justify-end gap-2 pt-2 border-t border-black">
-                  <button className="border border-black px-3 py-1.5 text-[11px] font-bold">[ BATAL / CANCEL ]</button>
-                  <button className="border-2 border-black bg-black text-white px-4 py-1.5 text-[11px] font-bold">[ SIMPAN / SUBMIT ]</button>
-                </div>
-              </div>
-
-              {showAnnotations && (
-                <span className="absolute -top-2.5 left-3 bg-black text-white text-[8px] px-1 font-mono">
-                  COMP 3.1: STANDARD FORM CONTAINER
-                </span>
-              )}
-            </div>
-
-            {/* MODAL WINDOW WIREFRAME PREVIEW */}
-            <div className="border-2 border-black p-4 bg-white relative flex flex-col justify-between">
-              <div className="space-y-3">
-                <div className="border border-dashed border-black p-2 bg-slate-50">
-                  <span className="font-bold text-xs uppercase block">[ WIREFRAME SIMULASI MODAL POPUP ]</span>
-                  <span className="text-[10px] text-slate-600 block mt-0.5">
-                    Modal menggantung di tengah layar dengan latar belakang kawat berpola. Klik tombol di kanan atas untuk menguji pop-up nyata.
-                  </span>
-                </div>
-
-                {/* MINIATURE MODAL WIREFRAME DRAWING */}
-                <div className="border-2 border-black bg-white p-3 space-y-2 relative shadow-md">
-                  <div className="border-b border-black pb-1.5 flex justify-between items-center">
-                    <span className="font-bold text-[11px] uppercase">[ MODAL DIALOG HEADER ]</span>
-                    <span className="border border-black px-1 text-[9px] font-bold cursor-pointer">✕</span>
-                  </div>
-                  <div className="py-3 border border-dashed border-slate-400 p-2 text-center text-[10px] text-slate-600 space-y-1">
-                    <p className="font-bold text-black">[ MODAL BODY CONTENT / FORM CONFIRMATION ]</p>
-                    <p>Tempat memunculkan dialog konfirmasi hapus data, modal plotting talent, atau input pembayaran honor.</p>
-                  </div>
-                  <div className="flex justify-end gap-1.5 pt-1 border-t border-black">
-                    <span className="border border-black px-2 py-0.5 text-[9px]">[ TUTUP ]</span>
-                    <span className="border border-black bg-black text-white px-2 py-0.5 text-[9px] font-bold">[ KONFIRMASI ]</span>
-                  </div>
-                </div>
-              </div>
-
-              {showAnnotations && (
-                <span className="absolute -top-2.5 left-3 bg-black text-white text-[8px] px-1 font-mono">
-                  COMP 3.2: MODAL DIALOG OVERLAY (Fixed Center, z-50)
-                </span>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* SECTION 4: DATA LIST & SLIDE-OVER DRAWER */}
-      {(activeTab === 'ALL' || activeTab === 'TABLE_DRAWER') && (
-        <section className="space-y-4 border-2 border-black p-4 sm:p-6 bg-white">
-          <div className="flex justify-between items-start border-b border-black pb-3">
-            <div>
-              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
-                STRUKTUR 04
-              </span>
-              <h2 className="text-xl font-bold font-mono text-black uppercase">
-                4. Halaman Data List/Table & Slide-over Panel Notification
-              </h2>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setShowMockDrawer(!showMockDrawer)}
-                className="font-mono text-xs font-bold px-3 py-1 border-2 border-black bg-white hover:bg-black hover:text-white transition-all cursor-pointer"
-              >
-                {showMockDrawer ? 'Tutup Slide Panel' : 'Uji Buka Slide-over Drawer'}
-              </button>
-            </div>
-          </div>
-
-          <p className="text-xs text-slate-700 font-mono">
-            Struktur tata letak untuk Tabel Data (List Penugasan, User, Transaksi Keuangan) serta Panel Slide-over Kanan (Drawer Detail / Notifikasi).
-          </p>
-
-          <div className="border-2 border-black p-3 sm:p-4 bg-white font-mono text-xs space-y-3 relative">
-            {/* ACTION & FILTER TOOLBAR */}
-            <div className="border border-black p-2 flex flex-col sm:flex-row justify-between items-center gap-2">
-              <div className="flex gap-2 w-full sm:w-auto">
-                <span className="border border-black px-2 py-1 text-[11px] w-full sm:w-48">[ SEARCH INPUT BOX 🔍 ]</span>
-                <span className="border border-slate-400 px-2 py-1 text-[11px]">[ FILTER STATUS ▼ ]</span>
-              </div>
-              <div className="border-2 border-black px-3 py-1 text-[11px] font-bold bg-white cursor-pointer">
-                [ + TAMBAH DATA BARU ]
-              </div>
-            </div>
-
-            {/* DATA TABLE WIREFRAME */}
-            <div className="border-2 border-black overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b-2 border-black bg-white">
-                    <th className="p-2 border-r border-black font-bold">[ NO ]</th>
-                    <th className="p-2 border-r border-black font-bold">[ NAMA EVENT / ENTITAS ]</th>
-                    <th className="p-2 border-r border-black font-bold">[ TANGGAL & LOKASI ]</th>
-                    <th className="p-2 border-r border-black font-bold">[ STATUS BADGE ]</th>
-                    <th className="p-2 font-bold text-right">[ AKSI ]</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y border-black">
-                  <tr className="border-b border-slate-300">
-                    <td className="p-2 border-r border-black">01</td>
-                    <td className="p-2 border-r border-black font-bold">[ DATA ROW 1 ]</td>
-                    <td className="p-2 border-r border-black text-slate-600">[ 2026-07-25 | Balai Pemuda ]</td>
-                    <td className="p-2 border-r border-black"><span className="border border-black px-1.5 py-0.5 text-[10px]">[ DILAKSANAKAN ]</span></td>
-                    <td className="p-2 text-right"><span className="border border-black px-2 py-0.5 text-[10px]">[ EDIT / DETAIL ]</span></td>
-                  </tr>
-                  <tr className="border-b border-slate-300">
-                    <td className="p-2 border-r border-black">02</td>
-                    <td className="p-2 border-r border-black font-bold">[ DATA ROW 2 ]</td>
-                    <td className="p-2 border-r border-black text-slate-600">[ 2026-08-10 | Balai Kota ]</td>
-                    <td className="p-2 border-r border-black"><span className="border border-slate-400 px-1.5 py-0.5 text-[10px]">[ PROSES ]</span></td>
-                    <td className="p-2 text-right"><span className="border border-black px-2 py-0.5 text-[10px]">[ EDIT / DETAIL ]</span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            {showAnnotations && (
-              <span className="absolute -top-2.5 left-3 bg-black text-white text-[8px] px-1 font-mono">
-                COMP 4.1: DATA TABLE GRID & ACTION TOOLBAR
-              </span>
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* MOCK OVERLAY INTERACTIVE MODAL (IF TRIGGERED) */}
-      {showMockModal && (
-        <div className="fixed inset-0 z-50 bg-white/80 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white border-4 border-black max-w-lg w-full p-6 space-y-4 shadow-2xl font-mono text-xs relative">
-            <div className="flex justify-between items-center border-b-2 border-black pb-3">
-              <h3 className="font-bold text-sm uppercase">[ MOCK LO-FI MODAL DIALOG ]</h3>
-              <button 
-                onClick={() => setShowMockModal(false)}
-                className="border-2 border-black px-2 py-0.5 font-bold hover:bg-black hover:text-white cursor-pointer"
-              >
-                ✕ TUTUP
-              </button>
-            </div>
-            <p className="text-slate-700 leading-relaxed">
-              Ini adalah contoh tampilan dialog modal kawat murni (*Lo-Fi Popup*) saat dimunculkan. Memiliki bingkai hitam tegas, batas putih bersih, dan tombol aksi yang jelas tanpa background berwarna penuh.
-            </p>
-            <div className="border-2 border-black p-3 space-y-2">
-              <span className="font-bold block">[ INPUT DUMMY FIELD ]</span>
-              <div className="border border-black p-2 text-slate-500">[ MASUKKAN DATA DI SINI ]</div>
-            </div>
-            <div className="flex justify-end gap-2 pt-2 border-t border-black">
-              <button 
-                onClick={() => setShowMockModal(false)}
-                className="border-2 border-black px-4 py-2 font-bold cursor-pointer hover:bg-slate-100"
-              >
-                BATAL
-              </button>
-              <button 
-                onClick={() => {
-                  setShowMockModal(false);
-                }}
-                className="border-2 border-black bg-black text-white px-5 py-2 font-bold cursor-pointer"
-              >
-                SIMPAN DATA
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* MOCK OVERLAY SLIDE-OVER DRAWER (IF TRIGGERED) */}
-      {showMockDrawer && (
-        <div className="fixed inset-0 z-50 bg-white/60 flex justify-end">
-          <div className="bg-white border-l-4 border-black max-w-md w-full h-full p-6 space-y-4 shadow-2xl font-mono text-xs overflow-y-auto">
-            <div className="flex justify-between items-center border-b-2 border-black pb-3">
-              <h3 className="font-bold text-sm uppercase">[ SLIDE-OVER DETAIL DRAWER ]</h3>
-              <button 
-                onClick={() => setShowMockDrawer(false)}
-                className="border-2 border-black px-2 py-0.5 font-bold hover:bg-black hover:text-white cursor-pointer"
-              >
-                ✕ TUTUP
-              </button>
-            </div>
-            <p className="text-slate-700">
-              Panel geser kanan (*Slide-over Panel*) untuk menampilkan detail cepat notifikasi, riwayat penugasan, atau pratinjau profil tanpa meninggalkan halaman utama.
-            </p>
-            <WireframeBox label="[ SLIDE-OVER CONTENT HOLDER ]" sublabel="Panel Informasi Rinci" height="h-48" />
-            <div className="border border-black p-3 space-y-2">
-              <span className="font-bold block">[ CATATAN SISTEM ]</span>
-              <p className="text-slate-600">Menggunakan posisi fixed right-0 top-0 bottom-0 z-50.</p>
-            </div>
-            <button 
-              onClick={() => setShowMockDrawer(false)}
-              className="w-full border-2 border-black bg-black text-white py-2 font-bold uppercase cursor-pointer"
+      {/* CATEGORY FILTER TABS */}
+      <div className="flex flex-wrap gap-1.5 border-b border-black pb-3">
+        {categories.map((cat) => {
+          const isAct = activeCategory === cat.key;
+          return (
+            <button
+              key={cat.key}
+              type="button"
+              onClick={() => setActiveCategory(cat.key)}
+              className={`font-mono text-[11px] font-bold px-2.5 py-1.5 border-2 border-black cursor-pointer transition-colors flex items-center gap-1.5 ${
+                isAct ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100'
+              }`}
             >
-              TUTUP PANEL SLIDE-OVER
+              <span>{cat.label}</span>
+              <span
+                className={`text-[9px] px-1 border ${
+                  isAct ? 'border-white text-white' : 'border-black text-black'
+                }`}
+              >
+                {cat.count}
+              </span>
             </button>
+          );
+        })}
+      </div>
+
+      {/* WIREFRAME GRID */}
+      <div
+        className={`grid gap-6 ${
+          columns === 1 ? 'grid-cols-1 max-w-4xl mx-auto' : 'grid-cols-1 lg:grid-cols-2'
+        }`}
+      >
+        {visibleItems.map((item) => (
+          <article
+            key={item.id}
+            className="border-2 border-black bg-white flex flex-col justify-between shadow-[4px_4px_0px_0px_#000]"
+          >
+            {/* Card Header */}
+            <div className="border-b-2 border-black px-4 py-3 bg-neutral-50 flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span className="font-mono text-[9px] font-black px-1.5 py-0.5 border border-black bg-black text-white">
+                    {item.code}
+                  </span>
+                  <span className="font-mono text-[9px] font-bold uppercase text-neutral-600">
+                    {item.categoryLabel}
+                  </span>
+                  {item.isModal && (
+                    <span className="font-mono text-[8px] font-black uppercase px-1.5 py-0.5 border border-black border-dashed bg-white">
+                      MODAL KRUSIAL
+                    </span>
+                  )}
+                </div>
+                <h2 className="font-mono text-sm font-black uppercase text-black leading-snug">
+                  {item.title}
+                </h2>
+                <p className="font-mono text-[10px] text-neutral-600 mt-0.5">{item.layoutType}</p>
+              </div>
+
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setZoomedItem(item)}
+                  className="p-1.5 border border-black bg-white hover:bg-black hover:text-white cursor-pointer transition-colors"
+                  title="Perbesar Wireframe"
+                >
+                  <Maximize2 className="w-3.5 h-3.5" />
+                </button>
+                {onNavigateToScreen && item.hiFiScreenId && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigateToScreen(item.hiFiScreenId!)}
+                    className="px-2 py-1.5 border border-black bg-white hover:bg-black hover:text-white font-mono text-[9px] font-bold uppercase cursor-pointer transition-colors flex items-center gap-1"
+                    title="Buka versi Hi-Fi"
+                  >
+                    Hi-Fi <ExternalLink className="w-2.5 h-2.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Wireframe Canvas */}
+            <div className="p-4 bg-white flex-1">{item.render(showLabels)}</div>
+
+            {/* Card Footer Spec Description */}
+            <div className="border-t border-black px-4 py-2.5 bg-neutral-50">
+              <p className="font-mono text-[10px] text-neutral-700 leading-relaxed">
+                <strong className="text-black">Spesifikasi:</strong> {item.description}
+              </p>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {/* FULLSCREEN ZOOM MODAL */}
+      {zoomedItem && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4 overflow-y-auto"
+          onClick={() => setZoomedItem(null)}
+        >
+          <div
+            className="bg-white border-2 border-black max-w-4xl w-full shadow-[8px_8px_0px_0px_#000] my-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="border-b-2 border-black px-5 py-3.5 bg-neutral-50 flex items-center justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2 mb-0.5">
+                  <span className="font-mono text-[10px] font-black px-1.5 py-0.5 bg-black text-white">
+                    {zoomedItem.code}
+                  </span>
+                  <span className="font-mono text-[10px] uppercase text-neutral-600">
+                    {zoomedItem.categoryLabel} &bull; {zoomedItem.layoutType}
+                  </span>
+                </div>
+                <h3 className="font-mono text-base font-black uppercase text-black">
+                  {zoomedItem.title}
+                </h3>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {onNavigateToScreen && zoomedItem.hiFiScreenId && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = zoomedItem.hiFiScreenId!;
+                      setZoomedItem(null);
+                      onNavigateToScreen(target);
+                    }}
+                    className="px-3 py-1.5 border-2 border-black bg-white hover:bg-black hover:text-white font-mono text-[10px] font-bold uppercase cursor-pointer transition-colors flex items-center gap-1"
+                  >
+                    Buka Halaman Hi-Fi <ExternalLink className="w-3 h-3" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setZoomedItem(null)}
+                  className="p-1.5 border-2 border-black bg-white hover:bg-black hover:text-white cursor-pointer transition-colors"
+                  title="Tutup"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-6 bg-white">{zoomedItem.render(showLabels)}</div>
+
+            <div className="border-t-2 border-black px-5 py-3 bg-neutral-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <p className="font-mono text-xs text-neutral-700">
+                <strong className="text-black">Spesifikasi:</strong> {zoomedItem.description}
+              </p>
+              <button
+                type="button"
+                onClick={() => setZoomedItem(null)}
+                className="px-4 py-1.5 border-2 border-black bg-black text-white font-mono text-[10px] font-bold uppercase cursor-pointer self-end sm:self-auto"
+              >
+                Tutup
+              </button>
+            </div>
           </div>
         </div>
       )}
-
-      {/* FOOTER ACTION SUMMARY */}
-      <div className="border-t-2 border-black pt-4 flex flex-col sm:flex-row justify-between items-center text-xs font-mono text-slate-600 gap-2">
-        <span>
-          © 2026 Paguyuban Cak & Ning Surabaya - Dokumentasi Visual Structural Lo-Fi Blueprint
-        </span>
-        <button
-          onClick={onBackToApp}
-          className="font-bold underline text-black cursor-pointer"
-        >
-          Kembali ke Simulasi Aplikasi Utama →
-        </button>
-      </div>
     </div>
   );
 }

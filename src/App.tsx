@@ -1228,7 +1228,8 @@ export default function App() {
             setCurrentScreen('GUEST_HOME');
           }}
           onNavigateToScreen={(screen) => {
-            if (screen.startsWith('SDM_')) setCurrentRole('SDM');
+            if (screen.startsWith('EXTERNAL_')) setCurrentRole('External');
+            else if (screen.startsWith('SDM_') || screen === 'PROFILE') setCurrentRole('SDM');
             else if (screen.startsWith('HUMAS_')) setCurrentRole('Humas');
             else if (screen.startsWith('TALENT_')) setCurrentRole('Talent');
             else if (screen.startsWith('BENDAHARA_')) setCurrentRole('Bendahara');
