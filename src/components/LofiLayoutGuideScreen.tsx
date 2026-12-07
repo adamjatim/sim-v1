@@ -202,7 +202,7 @@ function PublicFrame({
   );
 }
 
-// Frame Authenticated: Kotak Drawer di KANAN (sesuai spesifikasi)
+// Frame Authenticated: Kotak Drawer di KIRI (mengikuti High-Fidelity)
 function RightDrawerFrame({
   roleTitle,
   menuItems,
@@ -220,27 +220,24 @@ function RightDrawerFrame({
     <div className="border-2 border-black bg-white flex flex-col">
       {/* Top Bar */}
       <div className="border-b-2 border-black px-3 py-1.5 flex items-center justify-between bg-neutral-50">
-        <span className="font-mono text-[8px] font-bold uppercase">
-          {showLabels ? `APP / ${roleTitle}` : 'HEADER'}
-        </span>
         <div className="flex items-center gap-1.5">
-          <span className="w-3.5 h-3.5 rounded-full border border-black inline-block bg-white" />
           <span className="border border-black px-1 py-0.5 font-mono text-[7px] font-bold bg-white">
             ≡ DRAWER
           </span>
+          <span className="font-mono text-[8px] font-bold uppercase">
+            {showLabels ? `APP / ${roleTitle}` : 'HEADER'}
+          </span>
         </div>
+        <span className="w-3.5 h-3.5 rounded-full border border-black inline-block bg-white" />
       </div>
 
-      {/* Content Kiri + Drawer Kanan */}
+      {/* Drawer Kiri + Content Kanan */}
       <div className="flex min-h-[210px]">
-        {/* Area Konten Utama */}
-        <div className="flex-1 p-3 space-y-2.5 min-w-0">{children}</div>
-
-        {/* Kotak Drawer di Kanan */}
-        <div className="w-[96px] sm:w-[108px] shrink-0 border-l-2 border-black bg-neutral-50 p-2 flex flex-col justify-between">
+        {/* Kotak Drawer di Kiri */}
+        <div className="w-[96px] sm:w-[108px] shrink-0 border-r-2 border-black bg-neutral-50 p-2 flex flex-col justify-between">
           <div className="space-y-1.5">
             <div className="border-b border-black pb-1 font-mono text-[7px] font-bold uppercase text-center">
-              {showLabels ? 'DRAWER KANAN' : 'MENU'}
+              {showLabels ? 'DRAWER KIRI' : 'MENU'}
             </div>
             {menuItems.map((m) => {
               const isAct = m === activeMenu;
@@ -258,9 +255,12 @@ function RightDrawerFrame({
             })}
           </div>
           <div className="border border-dashed border-black px-1 py-0.5 font-mono text-[7px] text-center bg-white mt-2">
-            {showLabels ? 'Logout' : '—'}
+            {showLabels ? 'Perkecil ⇤' : '—'}
           </div>
         </div>
+
+        {/* Area Konten Utama */}
+        <div className="flex-1 p-3 space-y-2.5 min-w-0">{children}</div>
       </div>
     </div>
   );
@@ -510,7 +510,7 @@ export default function LofiLayoutGuideScreen({
     },
 
     // ========================================================================
-    // 1B. HALAMAN EXTERNAL (DRAWER KANAN)
+    // 1B. HALAMAN EXTERNAL (DRAWER KIRI)
     // ========================================================================
     {
       id: 'lofi-ext-dashboard',
@@ -518,8 +518,8 @@ export default function LofiLayoutGuideScreen({
       category: 'EXTERNAL',
       categoryLabel: '1B. External / Client',
       title: 'Lo-Fi Dashboard External',
-      layoutType: 'Auth • Drawer Kanan',
-      description: 'Kotak Drawer di kanan. Area konten: 1 garis panjang (Sapaan), lalu 3 kotak persegi sejajar (Kartu Statistik).',
+      layoutType: 'Auth • Drawer Kiri',
+      description: 'Kotak Drawer di kiri. Area konten: 1 garis panjang (Sapaan), lalu 3 kotak persegi sejajar (Kartu Statistik).',
       hiFiScreenId: 'EXTERNAL_DASHBOARD',
       render: (lbl) => (
         <RightDrawerFrame
@@ -552,8 +552,8 @@ export default function LofiLayoutGuideScreen({
       category: 'EXTERNAL',
       categoryLabel: '1B. External / Client',
       title: 'Lo-Fi Ajukan Kegiatan',
-      layoutType: 'Auth • Drawer Kanan',
-      description: 'Kotak Drawer di kanan. Area konten: 6 kotak persegi panjang bertumpuk (Form isian), 1 tombol di bagian paling bawah.',
+      layoutType: 'Auth • Drawer Kiri',
+      description: 'Kotak Drawer di kiri. Area konten: 6 kotak persegi panjang bertumpuk (Form isian), 1 tombol di bagian paling bawah.',
       hiFiScreenId: 'EXTERNAL_AJUKAN',
       render: (lbl) => (
         <RightDrawerFrame
@@ -580,8 +580,8 @@ export default function LofiLayoutGuideScreen({
       category: 'EXTERNAL',
       categoryLabel: '1B. External / Client',
       title: 'Lo-Fi Status Pengajuan',
-      layoutType: 'Auth • Drawer Kanan',
-      description: 'Kotak Drawer di kanan. Area konten: Tabel besar bergaris (baris & kolom) dengan 10 baris horizontal.',
+      layoutType: 'Auth • Drawer Kiri',
+      description: 'Kotak Drawer di kiri. Area konten: Tabel besar bergaris (baris & kolom) dengan 10 baris horizontal.',
       hiFiScreenId: 'EXTERNAL_STATUS',
       render: (lbl) => (
         <RightDrawerFrame
@@ -617,7 +617,7 @@ export default function LofiLayoutGuideScreen({
     },
 
     // ========================================================================
-    // 2. HALAMAN SISI HUMAS (DRAWER KANAN)
+    // 2. HALAMAN SISI HUMAS (DRAWER KIRI)
     // ========================================================================
     {
       id: 'lofi-humas-dashboard',
@@ -625,8 +625,8 @@ export default function LofiLayoutGuideScreen({
       category: 'HUMAS',
       categoryLabel: '2. Humas',
       title: 'Lo-Fi Dashboard Humas',
-      layoutType: 'Auth • Drawer Kanan',
-      description: 'Kotak Drawer di kanan. Area konten: 3 kotak persegi sejajar (Statistik) dan 1 tabel bergaris di bawahnya.',
+      layoutType: 'Auth • Drawer Kiri',
+      description: 'Kotak Drawer di kiri. Area konten: 3 kotak persegi sejajar (Statistik) dan 1 tabel bergaris di bawahnya.',
       hiFiScreenId: 'HUMAS_DASHBOARD',
       render: (lbl) => (
         <RightDrawerFrame
@@ -668,8 +668,8 @@ export default function LofiLayoutGuideScreen({
       category: 'HUMAS',
       categoryLabel: '2. Humas',
       title: 'Lo-Fi Validasi Pengajuan',
-      layoutType: 'Auth • Drawer Kanan',
-      description: 'Kotak Drawer di kanan. Area konten: Tabel bergaris dengan 1 kolom khusus berisi 2 kotak kecil (Tombol Setujui & Tolak).',
+      layoutType: 'Auth • Drawer Kiri',
+      description: 'Kotak Drawer di kiri. Area konten: Tabel bergaris dengan 1 kolom khusus berisi 2 kotak kecil (Tombol Setujui & Tolak).',
       hiFiScreenId: 'HUMAS_PENGAJUAN',
       render: (lbl) => (
         <RightDrawerFrame
@@ -742,8 +742,8 @@ export default function LofiLayoutGuideScreen({
       category: 'HUMAS',
       categoryLabel: '2. Humas',
       title: 'Lo-Fi Lihat Data Client',
-      layoutType: 'Auth • Drawer Kanan • Read-Only',
-      description: 'Kotak Drawer di kanan. Area konten: Tabel bergaris (Tanpa tombol tambah/edit di atasnya).',
+      layoutType: 'Auth • Drawer Kiri • Read-Only',
+      description: 'Kotak Drawer di kiri. Area konten: Tabel bergaris (Tanpa tombol tambah/edit di atasnya).',
       hiFiScreenId: 'HUMAS_CLIENTS',
       render: (lbl) => (
         <RightDrawerFrame
@@ -785,8 +785,8 @@ export default function LofiLayoutGuideScreen({
       category: 'HUMAS',
       categoryLabel: '2. Humas',
       title: 'Lo-Fi Kelola Sponsor',
-      layoutType: 'Auth • Drawer Kanan',
-      description: 'Kotak Drawer di kanan. Area konten: 1 kotak persegi panjang di kanan atas (Tombol Tambah) dan 1 tabel bergaris di bawahnya.',
+      layoutType: 'Auth • Drawer Kiri',
+      description: 'Kotak Drawer di kiri. Area konten: 1 kotak persegi panjang di kanan atas (Tombol Tambah) dan 1 tabel bergaris di bawahnya.',
       hiFiScreenId: 'HUMAS_SPONSORS',
       render: (lbl) => (
         <RightDrawerFrame
@@ -822,8 +822,8 @@ export default function LofiLayoutGuideScreen({
       category: 'HUMAS',
       categoryLabel: '2. Humas',
       title: 'Lo-Fi Lihat Informasi Talent',
-      layoutType: 'Auth • Drawer Kanan',
-      description: 'Kotak Drawer di kanan. Area konten: Tabel bergaris (Nama, Angkatan, Rating).',
+      layoutType: 'Auth • Drawer Kiri',
+      description: 'Kotak Drawer di kiri. Area konten: Tabel bergaris (Nama, Angkatan, Rating).',
       hiFiScreenId: 'HUMAS_TALENT_INFO',
       render: (lbl) => (
         <RightDrawerFrame
@@ -854,7 +854,7 @@ export default function LofiLayoutGuideScreen({
     },
 
     // ========================================================================
-    // 3. HALAMAN SISI SDM / DIKLAT (DRAWER KANAN)
+    // 3. HALAMAN SISI SDM / DIKLAT (DRAWER KIRI)
     // ========================================================================
     {
       id: 'lofi-sdm-dashboard',
@@ -862,8 +862,8 @@ export default function LofiLayoutGuideScreen({
       category: 'SDM',
       categoryLabel: '3. SDM / Diklat',
       title: 'Lo-Fi Dashboard SDM',
-      layoutType: 'Auth • Drawer Kanan',
-      description: 'Kotak Drawer di kanan. Area konten: 3 kotak persegi sejajar (Statistik) dan 1 tabel bergaris (Kegiatan butuh Plotting).',
+      layoutType: 'Auth • Drawer Kiri',
+      description: 'Kotak Drawer di kiri. Area konten: 3 kotak persegi sejajar (Statistik) dan 1 tabel bergaris (Kegiatan butuh Plotting).',
       hiFiScreenId: 'SDM_DASHBOARD',
       render: (lbl) => (
         <RightDrawerFrame
@@ -901,8 +901,8 @@ export default function LofiLayoutGuideScreen({
       category: 'SDM',
       categoryLabel: '3. SDM / Diklat',
       title: 'Lo-Fi Manajemen User',
-      layoutType: 'Auth • Drawer Kanan',
-      description: 'Kotak Drawer di kanan. Area konten: 1 tombol di kanan atas, 1 tabel bergaris (Nama, Email, Role).',
+      layoutType: 'Auth • Drawer Kiri',
+      description: 'Kotak Drawer di kiri. Area konten: 1 tombol di kanan atas, 1 tabel bergaris (Nama, Email, Role).',
       hiFiScreenId: 'SDM_USER_MANAGEMENT',
       render: (lbl) => (
         <RightDrawerFrame
@@ -940,8 +940,8 @@ export default function LofiLayoutGuideScreen({
       category: 'SDM',
       categoryLabel: '3. SDM / Diklat',
       title: 'Lo-Fi Kelola Status Talent',
-      layoutType: 'Auth • Drawer Kanan',
-      description: 'Kotak Drawer di kanan. Area konten: Tabel bergaris dengan 1 kolom berisi kotak kecil persegi panjang (mewakili toggle switch).',
+      layoutType: 'Auth • Drawer Kiri',
+      description: 'Kotak Drawer di kiri. Area konten: Tabel bergaris dengan 1 kolom berisi kotak kecil persegi panjang (mewakili toggle switch).',
       hiFiScreenId: 'SDM_TALENT_LIST',
       render: (lbl) => (
         <RightDrawerFrame
@@ -991,8 +991,8 @@ export default function LofiLayoutGuideScreen({
       category: 'SDM',
       categoryLabel: '3. SDM / Diklat',
       title: 'Lo-Fi Plotting Talent',
-      layoutType: 'Auth • Drawer Kanan',
-      description: 'Kotak Drawer di kanan. Area konten: 1 kotak persegi panjang di atas (Info Kegiatan) dan 1 tabel di bawahnya. Di kolom paling kiri tabel, ada 10 kotak kecil (mewakili Checkbox), lalu ada tombol besar di kanan bawah.',
+      layoutType: 'Auth • Drawer Kiri',
+      description: 'Kotak Drawer di kiri. Area konten: 1 kotak persegi panjang di atas (Info Kegiatan) dan 1 tabel di bawahnya. Di kolom paling kiri tabel, ada 10 kotak kecil (mewakili Checkbox), lalu ada tombol besar di kanan bawah.',
       hiFiScreenId: 'SDM_PENUGASAN_MGMT',
       render: (lbl) => (
         <RightDrawerFrame
@@ -1044,8 +1044,8 @@ export default function LofiLayoutGuideScreen({
       category: 'SDM',
       categoryLabel: '3. SDM / Diklat',
       title: 'Lo-Fi Validasi Laporan',
-      layoutType: 'Auth • Drawer Kanan',
-      description: 'Kotak Drawer di kanan. Area konten: Tabel bergaris dengan kolom tombol "Lihat Detail".',
+      layoutType: 'Auth • Drawer Kiri',
+      description: 'Kotak Drawer di kiri. Area konten: Tabel bergaris dengan kolom tombol "Lihat Detail".',
       hiFiScreenId: 'SDM_VALIDATION_MGMT',
       render: (lbl) => (
         <RightDrawerFrame
@@ -1103,7 +1103,7 @@ export default function LofiLayoutGuideScreen({
     },
 
     // ========================================================================
-    // 4. HALAMAN SISI TALENT (DRAWER KANAN)
+    // 4. HALAMAN SISI TALENT (DRAWER KIRI)
     // ========================================================================
     {
       id: 'lofi-talent-dashboard',
@@ -1111,8 +1111,8 @@ export default function LofiLayoutGuideScreen({
       category: 'TALENT',
       categoryLabel: '4. Talent',
       title: 'Lo-Fi Dashboard Talent',
-      layoutType: 'Auth • Drawer Kanan',
-      description: 'Kotak Drawer di kanan. Area konten: 3 kotak persegi sejajar (Statistik) dan 1 tabel/list di bawahnya (Agenda terdekat).',
+      layoutType: 'Auth • Drawer Kiri',
+      description: 'Kotak Drawer di kiri. Area konten: 3 kotak persegi sejajar (Statistik) dan 1 tabel/list di bawahnya (Agenda terdekat).',
       hiFiScreenId: 'TALENT_DASHBOARD',
       render: (lbl) => (
         <RightDrawerFrame
@@ -1149,8 +1149,8 @@ export default function LofiLayoutGuideScreen({
       category: 'TALENT',
       categoryLabel: '4. Talent',
       title: 'Lo-Fi Penugasan Saya',
-      layoutType: 'Auth • Drawer Kanan',
-      description: 'Kotak Drawer di kanan. Area konten: Tabel bergaris (Kegiatan, Tanggal, Status).',
+      layoutType: 'Auth • Drawer Kiri',
+      description: 'Kotak Drawer di kiri. Area konten: Tabel bergaris (Kegiatan, Tanggal, Status).',
       hiFiScreenId: 'TALENT_ASSIGNMENTS',
       render: (lbl) => (
         <RightDrawerFrame
@@ -1185,8 +1185,8 @@ export default function LofiLayoutGuideScreen({
       category: 'TALENT',
       categoryLabel: '4. Talent',
       title: 'Lo-Fi Detail Penugasan',
-      layoutType: 'Auth • Drawer Kanan',
-      description: 'Kotak Drawer di kanan. Area konten: 4 baris garis panjang (Info tugas), dan 2 kotak persegi panjang besar sejajar di bawah (Tombol Terima & Tolak).',
+      layoutType: 'Auth • Drawer Kiri',
+      description: 'Kotak Drawer di kiri. Area konten: 4 baris garis panjang (Info tugas), dan 2 kotak persegi panjang besar sejajar di bawah (Tombol Terima & Tolak).',
       hiFiScreenId: 'TALENT_DETAIL',
       render: (lbl) => (
         <RightDrawerFrame
@@ -1214,8 +1214,8 @@ export default function LofiLayoutGuideScreen({
       category: 'TALENT',
       categoryLabel: '4. Talent',
       title: 'Lo-Fi Buat Laporan',
-      layoutType: 'Auth • Drawer Kanan',
-      description: 'Kotak Drawer di kanan. Area konten: 1 kotak putus-putus besar (Area Upload Foto), 1 kotak persegi panjang (Deskripsi), dan 1 tombol di bawah.',
+      layoutType: 'Auth • Drawer Kiri',
+      description: 'Kotak Drawer di kiri. Area konten: 1 kotak putus-putus besar (Area Upload Foto), 1 kotak persegi panjang (Deskripsi), dan 1 tombol di bawah.',
       hiFiScreenId: 'TALENT_REPORT_FORM',
       render: (lbl) => (
         <RightDrawerFrame
@@ -1236,8 +1236,8 @@ export default function LofiLayoutGuideScreen({
       category: 'TALENT',
       categoryLabel: '4. Talent',
       title: 'Lo-Fi Riwayat (Tab)',
-      layoutType: 'Auth • Drawer Kanan',
-      description: 'Kotak Drawer di kanan. Area konten: 2 kotak kecil di atas (Tombol Tab Kegiatan / Honor) dan 1 tabel bergaris di bawahnya.',
+      layoutType: 'Auth • Drawer Kiri',
+      description: 'Kotak Drawer di kiri. Area konten: 2 kotak kecil di atas (Tombol Tab Kegiatan / Honor) dan 1 tabel bergaris di bawahnya.',
       hiFiScreenId: 'TALENT_HISTORY',
       render: (lbl) => (
         <RightDrawerFrame
@@ -1276,8 +1276,8 @@ export default function LofiLayoutGuideScreen({
       category: 'TALENT',
       categoryLabel: '4. Talent',
       title: 'Lo-Fi Profil & Portofolio',
-      layoutType: 'Auth • Drawer Kanan',
-      description: 'Kotak Drawer di kanan. Area konten: 3 kotak input profil, 1 kotak putus-putus (Upload Portofolio), dan 1 tombol simpan.',
+      layoutType: 'Auth • Drawer Kiri',
+      description: 'Kotak Drawer di kiri. Area konten: 3 kotak input profil, 1 kotak putus-putus (Upload Portofolio), dan 1 tombol simpan.',
       hiFiScreenId: 'TALENT_RATING_PROFILE',
       render: (lbl) => (
         <RightDrawerFrame
@@ -1300,7 +1300,7 @@ export default function LofiLayoutGuideScreen({
     },
 
     // ========================================================================
-    // 5. HALAMAN SISI BENDAHARA (DRAWER KANAN)
+    // 5. HALAMAN SISI BENDAHARA (DRAWER KIRI)
     // ========================================================================
     {
       id: 'lofi-bendahara-dashboard',
@@ -1308,8 +1308,8 @@ export default function LofiLayoutGuideScreen({
       category: 'BENDAHARA',
       categoryLabel: '5. Bendahara',
       title: 'Lo-Fi Dashboard Bendahara',
-      layoutType: 'Auth • Drawer Kanan',
-      description: 'Kotak Drawer di kanan. Area konten: 3 kotak persegi sejajar (Statistik) dan 1 tabel di bawahnya.',
+      layoutType: 'Auth • Drawer Kiri',
+      description: 'Kotak Drawer di kiri. Area konten: 3 kotak persegi sejajar (Statistik) dan 1 tabel di bawahnya.',
       hiFiScreenId: 'BENDAHARA_DASHBOARD',
       render: (lbl) => (
         <RightDrawerFrame
@@ -1351,8 +1351,8 @@ export default function LofiLayoutGuideScreen({
       category: 'BENDAHARA',
       categoryLabel: '5. Bendahara',
       title: 'Lo-Fi Kelola Pembayaran',
-      layoutType: 'Auth • Drawer Kanan',
-      description: 'Kotak Drawer di kanan. Area konten: Tabel bergaris dengan tombol "Proses" di setiap baris.',
+      layoutType: 'Auth • Drawer Kiri',
+      description: 'Kotak Drawer di kiri. Area konten: Tabel bergaris dengan tombol "Proses" di setiap baris.',
       hiFiScreenId: 'BENDAHARA_PAYMENT_LIST',
       render: (lbl) => (
         <RightDrawerFrame
@@ -1443,7 +1443,7 @@ export default function LofiLayoutGuideScreen({
             Katalog Wireframe Low-Fidelity (Lo-Fi)
           </h1>
           <p className="text-xs sm:text-sm text-neutral-700 mt-1 max-w-3xl leading-relaxed">
-            Seluruh tata letak hitam-putih untuk halaman Autentikasi &amp; Profil, Publik (Navbar Atas), External, Humas, SDM/Diklat, Talent, dan Bendahara (Drawer Kanan), beserta 3 Modal Krusial.
+            Seluruh tata letak hitam-putih untuk halaman Autentikasi &amp; Profil, Publik (Navbar Atas), External, Humas, SDM/Diklat, Talent, dan Bendahara (Drawer Kiri), beserta 3 Modal Krusial.
           </p>
         </div>
 
