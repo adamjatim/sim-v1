@@ -6,7 +6,6 @@ import {
   MapPin, 
   CheckCircle2, 
   XCircle, 
-  Clock, 
   FileText, 
   Upload, 
   Eye, 
@@ -14,11 +13,7 @@ import {
   Star, 
   Check, 
   ArrowLeft, 
-  ChevronRight, 
   FileCheck,
-  TrendingUp,
-  ShieldCheck,
-  Sparkles,
   AlertCircle,
   X,
   Lock,
@@ -49,67 +44,64 @@ export function TalentDashboard({
     .reduce((sum, p) => sum + (p.honor || 0), 0);
 
   return (
-    <div className="space-y-6 animate-fade-in font-sans">
-      <div className="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="space-y-6 font-sans" data-active-count={activeCount}>
+      <div className="border-b border-base-300 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-black text-[#1A3C5E]">Dashboard Talent</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h2 className="text-2xl font-bold text-base-content">Dashboard Talent</h2>
+          <p className="text-xs text-base-content/60 mt-1">
             Halo, <strong>{talent.nama}</strong> ({talent.angkatan || 'Cak Ning 2024'}). Selamat bertugas melayani pariwisata Surabaya.
           </p>
         </div>
-        <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 self-start sm:self-auto">
+        <span className="badge badge-success badge-outline font-semibold text-xs py-2.5 px-3 self-start sm:self-auto">
           Status: {talent.status}
         </span>
       </div>
 
-      {/* 3 Kartu Statistik (Tugas Aktif, Rating Performa, Total Honor) */}
+      {/* 3 Kartu Statistik */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Tugas Aktif */}
         <div 
           onClick={() => onNavigateToScreen('TALENT_ASSIGNMENTS')}
-          className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs hover:border-[#1A3C5E] hover:shadow-md transition-all cursor-pointer group flex items-center justify-between"
+          className="card bg-base-100 rounded-lg p-6 border border-base-300 hover:border-primary transition-colors cursor-pointer flex-row items-center justify-between"
         >
           <div className="space-y-1">
-            <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider">Tugas Aktif</span>
-            <span className="text-3xl font-black text-[#1A3C5E] font-mono block">2 Tugas</span>
-            <p className="text-[11px] text-emerald-600 font-medium">Terkonfirmasi Mendatang</p>
+            <span className="text-xs text-base-content/60 font-semibold uppercase tracking-wider">Tugas Aktif</span>
+            <span className="text-3xl font-bold text-base-content font-mono tabular-nums block">2 Tugas</span>
+            <p className="text-xs text-success font-medium">Terkonfirmasi Mendatang</p>
           </div>
-          <div className="w-14 h-14 rounded-2xl bg-blue-50 text-[#1A3C5E] flex items-center justify-center group-hover:scale-110 transition-transform">
-            <Calendar className="w-7 h-7" />
+          <div className="w-12 h-12 rounded-lg bg-base-200 border border-base-300 text-primary flex items-center justify-center shrink-0">
+            <Calendar className="w-6 h-6" />
           </div>
         </div>
 
-        {/* Rating Performa */}
         <div 
           onClick={() => onNavigateToScreen('TALENT_RATING_PROFILE')}
-          className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs hover:border-[#1A3C5E] hover:shadow-md transition-all cursor-pointer group flex items-center justify-between"
+          className="card bg-base-100 rounded-lg p-6 border border-base-300 hover:border-primary transition-colors cursor-pointer flex-row items-center justify-between"
         >
           <div className="space-y-1">
-            <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider">Rating Performa</span>
-            <span className="text-3xl font-black text-amber-500 font-mono flex items-center gap-1">
-              4.95 <Star className="w-6 h-6 fill-amber-500 text-amber-500 inline" />
+            <span className="text-xs text-base-content/60 font-semibold uppercase tracking-wider">Rating Performa</span>
+            <span className="text-3xl font-bold text-base-content font-mono tabular-nums flex items-center gap-1.5">
+              4.95 <Star className="w-5 h-5 fill-warning text-warning inline" />
             </span>
-            <p className="text-[11px] text-slate-500 font-medium">Predikat Duta Teladan</p>
+            <p className="text-xs text-base-content/60 font-medium">Predikat Duta Teladan</p>
           </div>
-          <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-            <Award className="w-7 h-7" />
+          <div className="w-12 h-12 rounded-lg bg-base-200 border border-base-300 text-warning flex items-center justify-center shrink-0">
+            <Award className="w-6 h-6" />
           </div>
         </div>
 
-        {/* Total Honor */}
         <div 
           onClick={() => onNavigateToScreen('TALENT_HISTORY')}
-          className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs hover:border-[#1A3C5E] hover:shadow-md transition-all cursor-pointer group flex items-center justify-between"
+          className="card bg-base-100 rounded-lg p-6 border border-base-300 hover:border-primary transition-colors cursor-pointer flex-row items-center justify-between"
         >
           <div className="space-y-1">
-            <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider">Total Honor Diterima</span>
-            <span className="text-2xl font-black text-emerald-700 font-mono block">
+            <span className="text-xs text-base-content/60 font-semibold uppercase tracking-wider">Total Honor Diterima</span>
+            <span className="text-2xl font-bold text-success font-mono tabular-nums block">
               Rp {totalHonorPaid.toLocaleString('id-ID')}
             </span>
-            <p className="text-[11px] text-slate-500 font-medium">Tercatat Lunas di Kas</p>
+            <p className="text-xs text-base-content/60 font-medium">Tercatat Lunas di Kas</p>
           </div>
-          <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center group-hover:scale-110 transition-transform">
-            <DollarSign className="w-7 h-7" />
+          <div className="w-12 h-12 rounded-lg bg-base-200 border border-base-300 text-success flex items-center justify-center shrink-0">
+            <DollarSign className="w-6 h-6" />
           </div>
         </div>
       </div>
@@ -131,22 +123,20 @@ export function TalentAssignments({
   penugasanList,
   onSelectPenugasan
 }: TalentAssignmentsProps) {
-  // 10 data dummy
   const list10 = penugasanList.slice(0, 10);
 
   return (
-    <div className="space-y-6 animate-fade-in font-sans">
-      <div className="border-b border-slate-200 pb-4">
-        <h2 className="text-2xl font-black text-[#1A3C5E]">Penugasan Saya</h2>
-        <p className="text-xs text-slate-500 mt-0.5">Tabel 10 agenda penugasan yang diberikan kepada Anda selaku Duta Wisata Surabaya.</p>
+    <div className="space-y-6 font-sans" data-talent-id={talent.id}>
+      <div className="border-b border-base-300 pb-4">
+        <h2 className="text-2xl font-bold text-base-content">Penugasan Saya</h2>
+        <p className="text-xs text-base-content/60 mt-1">Tabel 10 agenda penugasan yang diberikan kepada Anda selaku Duta Wisata Surabaya.</p>
       </div>
 
-      {/* Tabel dengan kolom: Nama Kegiatan, Tanggal, Lokasi, Status, Aksi */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="card bg-base-100 rounded-lg border border-base-300 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
+          <table className="table table-sm w-full text-left text-xs">
             <thead>
-              <tr className="bg-slate-50 text-slate-700 font-bold border-b border-slate-200 uppercase tracking-wider text-[11px]">
+              <tr className="bg-base-200 text-base-content/70 font-semibold border-b border-base-300 uppercase tracking-wider text-[11px]">
                 <th className="p-3.5 w-12 text-center">No</th>
                 <th className="p-3.5">Nama Kegiatan</th>
                 <th className="p-3.5">Tanggal</th>
@@ -155,28 +145,29 @@ export function TalentAssignments({
                 <th className="p-3.5 text-center">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700">
+            <tbody className="divide-y divide-base-300 text-base-content">
               {list10.map((item, idx) => {
-                let badgeClass = 'bg-blue-50 text-[#1A3C5E] border-blue-200';
-                if (item.status === 'Selesai') badgeClass = 'bg-emerald-50 text-emerald-800 border-emerald-200';
-                if (item.status === 'Dikonfirmasi') badgeClass = 'bg-indigo-50 text-indigo-800 border-indigo-200';
-                if (item.status === 'Menunggu Konfirmasi') badgeClass = 'bg-amber-50 text-amber-800 border-amber-200';
+                let badgeClass = 'badge-info';
+                if (item.status === 'Selesai') badgeClass = 'badge-success';
+                if (item.status === 'Dikonfirmasi') badgeClass = 'badge-primary';
+                if (item.status === 'Menunggu Konfirmasi') badgeClass = 'badge-warning';
+                if (item.status === 'Ditolak') badgeClass = 'badge-error';
 
                 return (
-                  <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="p-3.5 text-center font-mono text-slate-400 font-semibold">{idx + 1}</td>
-                    <td className="p-3.5 font-bold text-[#1A3C5E] max-w-xs">{item.kegiatanNama}</td>
-                    <td className="p-3.5 font-mono text-slate-600 whitespace-nowrap">{item.tanggal}</td>
-                    <td className="p-3.5 text-slate-600">{item.lokasi}</td>
+                  <tr key={item.id} className="hover:bg-base-200/50 transition-colors">
+                    <td className="p-3.5 text-center font-mono tabular-nums text-base-content/50 font-semibold">{idx + 1}</td>
+                    <td className="p-3.5 font-semibold text-base-content max-w-xs">{item.kegiatanNama}</td>
+                    <td className="p-3.5 font-mono tabular-nums text-base-content/70 whitespace-nowrap">{item.tanggal}</td>
+                    <td className="p-3.5 text-base-content/70">{item.lokasi}</td>
                     <td className="p-3.5 text-center">
-                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border inline-block ${badgeClass}`}>
+                      <span className={`badge badge-outline badge-sm font-semibold ${badgeClass}`}>
                         {item.status}
                       </span>
                     </td>
                     <td className="p-3.5 text-center">
                       <button
                         onClick={() => onSelectPenugasan(item.id)}
-                        className="px-3 py-1.5 rounded-lg bg-[#1A3C5E] hover:bg-slate-800 text-white font-semibold text-xs flex items-center gap-1 mx-auto shadow-xs cursor-pointer transition-colors"
+                        className="btn btn-primary btn-xs rounded-lg font-semibold gap-1"
                       >
                         <Eye className="w-3.5 h-3.5" /> Detail
                       </button>
@@ -215,9 +206,9 @@ export function TalentDetail({
 
   if (!item) {
     return (
-      <div className="p-8 text-center bg-white rounded-2xl border border-slate-200">
-        <p className="text-sm text-slate-500">Penugasan tidak ditemukan.</p>
-        <button onClick={onBack} className="mt-3 px-4 py-2 bg-[#1A3C5E] text-white rounded-lg text-xs font-bold">
+      <div className="p-8 text-center card bg-base-100 rounded-lg border border-base-300">
+        <p className="text-sm text-base-content/60">Penugasan tidak ditemukan.</p>
+        <button onClick={onBack} className="mt-3 btn btn-primary btn-sm rounded-lg text-xs font-semibold">
           Kembali
         </button>
       </div>
@@ -230,91 +221,91 @@ export function TalentDetail({
   };
 
   return (
-    <div className="space-y-6 animate-fade-in font-sans max-w-4xl">
-      <div className="flex items-center gap-3 border-b border-slate-200 pb-4">
-        <button onClick={onBack} className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-600 cursor-pointer">
+    <div className="space-y-6 font-sans max-w-4xl">
+      <div className="flex items-center gap-3 border-b border-base-300 pb-4">
+        <button onClick={onBack} className="btn btn-ghost btn-sm btn-square rounded-lg text-base-content/70">
           <ArrowLeft className="w-5 h-5" />
         </button>
         <div>
-          <h2 className="text-2xl font-black text-[#1A3C5E]">Detail Penugasan</h2>
-          <p className="text-xs text-slate-500 mt-0.5">Informasi mandat kegiatan resmi duta wisata.</p>
+          <h2 className="text-2xl font-bold text-base-content">Detail Penugasan</h2>
+          <p className="text-xs text-base-content/60 mt-0.5">Informasi mandat kegiatan resmi duta wisata.</p>
         </div>
       </div>
 
       {responseNotice && (
-        <div className="p-4 rounded-xl bg-blue-50 border border-blue-200 text-[#1A3C5E] text-xs flex items-center gap-2">
-          <CheckCircle2 className="w-5 h-5 text-blue-600 shrink-0" />
+        <div className="alert alert-info rounded-lg text-xs py-3">
+          <CheckCircle2 className="w-5 h-5 shrink-0" />
           <span>{responseNotice}</span>
         </div>
       )}
 
       {/* Card Info Detail Kegiatan */}
-      <div className="bg-white rounded-2xl p-6 md:p-8 border border-slate-200 shadow-xs space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-slate-100 pb-4">
+      <div className="card bg-base-100 rounded-lg p-6 md:p-8 border border-base-300 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-base-300 pb-4">
           <div>
-            <span className="text-xs font-bold text-amber-600 uppercase tracking-wider block mb-1">Agenda Penugasan Duta</span>
-            <h3 className="text-xl font-bold text-[#1A3C5E]">{item.kegiatanNama}</h3>
-            <p className="text-xs text-slate-500 mt-1 flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-slate-400" /> {item.tanggal} &bull; Pukul 08.00 WIB s/d Selesai
+            <span className="text-[11px] font-semibold text-primary uppercase tracking-wider block mb-1">Agenda Penugasan Duta</span>
+            <h3 className="text-xl font-bold text-base-content">{item.kegiatanNama}</h3>
+            <p className="text-xs text-base-content/60 mt-1 flex items-center gap-2 font-mono tabular-nums">
+              <Calendar className="w-4 h-4 text-base-content/40" /> {item.tanggal} &bull; Pukul 08.00 WIB s/d Selesai
             </p>
           </div>
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-[#1A3C5E] border border-blue-200">
+          <span className="badge badge-outline badge-md font-semibold">
             {item.status}
           </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-            <span className="font-bold text-slate-400 uppercase tracking-wider text-[10px] block">Lokasi Kegiatan</span>
-            <p className="font-semibold text-slate-800 flex items-center gap-1.5 text-sm">
-              <MapPin className="w-4 h-4 text-red-500 shrink-0" /> {item.lokasi}
+          <div className="p-4 rounded-lg bg-base-200/60 border border-base-300 space-y-1">
+            <span className="font-semibold text-base-content/50 uppercase tracking-wider text-[10px] block">Lokasi Kegiatan</span>
+            <p className="font-semibold text-base-content flex items-center gap-1.5 text-sm">
+              <MapPin className="w-4 h-4 text-error shrink-0" /> {item.lokasi}
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-            <span className="font-bold text-slate-400 uppercase tracking-wider text-[10px] block">Dresscode Pakaian Adat</span>
-            <p className="font-semibold text-slate-800 text-sm">
+          <div className="p-4 rounded-lg bg-base-200/60 border border-base-300 space-y-1">
+            <span className="font-semibold text-base-content/50 uppercase tracking-wider text-[10px] block">Dresscode Pakaian Adat</span>
+            <p className="font-semibold text-base-content text-sm">
               Cak: Beskap Lengkap &bull; Ning: Kebaya Selendang Khas Surabaya
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-            <span className="font-bold text-slate-400 uppercase tracking-wider text-[10px] block">Honorarium</span>
-            <p className="font-mono font-bold text-emerald-700 text-base">
+          <div className="p-4 rounded-lg bg-base-200/60 border border-base-300 space-y-1">
+            <span className="font-semibold text-base-content/50 uppercase tracking-wider text-[10px] block">Honorarium</span>
+            <p className="font-mono tabular-nums font-bold text-success text-base">
               Rp {(item.honor || 350000).toLocaleString('id-ID')}
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-            <span className="font-bold text-slate-400 uppercase tracking-wider text-[10px] block">Narahubung Lapangan (LO)</span>
-            <p className="font-semibold text-slate-800 text-sm">Cak Dimas Rahmad (0812-3456-7801)</p>
+          <div className="p-4 rounded-lg bg-base-200/60 border border-base-300 space-y-1">
+            <span className="font-semibold text-base-content/50 uppercase tracking-wider text-[10px] block">Narahubung Lapangan (LO)</span>
+            <p className="font-semibold text-base-content text-sm">Cak Dimas Rahmad (0812-3456-7801)</p>
           </div>
         </div>
 
         {/* Tombol Terima / Tolak HANYA tampil jika status 'Menunggu Konfirmasi' */}
-        <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div className="pt-4 border-t border-base-300 flex flex-wrap items-center justify-between gap-3">
           {item.status === 'Menunggu Konfirmasi' ? (
             <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
               <button
                 onClick={() => handleAction(true)}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-7 rounded-xl text-sm flex items-center gap-2 shadow-md cursor-pointer transition-all"
+                className="btn btn-success btn-sm rounded-lg text-xs font-semibold gap-2 px-5"
               >
                 <CheckCircle2 className="w-4 h-4" /> Terima Tugas
               </button>
               <button
                 onClick={() => handleAction(false)}
-                className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-7 rounded-xl text-sm flex items-center gap-2 shadow-md cursor-pointer transition-all"
+                className="btn btn-error btn-sm rounded-lg text-xs font-semibold gap-2 px-5"
               >
                 <XCircle className="w-4 h-4" /> Tolak Tugas
               </button>
             </div>
           ) : (
-            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-xs font-semibold">
-              {item.status === 'Dikonfirmasi' && <CheckCircle2 className="w-4 h-4 text-indigo-600" />}
-              {item.status === 'Selesai' && <CheckCircle2 className="w-4 h-4 text-emerald-600" />}
-              {item.status === 'Ditolak' && <XCircle className="w-4 h-4 text-rose-600" />}
+            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-base-200 border border-base-300 text-base-content/75 text-xs font-medium">
+              {item.status === 'Dikonfirmasi' && <CheckCircle2 className="w-4 h-4 text-primary" />}
+              {item.status === 'Selesai' && <CheckCircle2 className="w-4 h-4 text-success" />}
+              {item.status === 'Ditolak' && <XCircle className="w-4 h-4 text-error" />}
               <span>
-                Status saat ini: <strong className="text-[#1A3C5E]">{item.status}</strong>
+                Status saat ini: <strong className="text-base-content">{item.status}</strong>
               </span>
             </div>
           )}
@@ -323,13 +314,13 @@ export function TalentDetail({
           {item.status === 'Selesai' ? (
             <button
               onClick={() => onNavigateToReport(item.id)}
-              className="bg-[#1A3C5E] hover:bg-slate-800 text-white font-bold py-2.5 px-5 rounded-xl text-xs flex items-center gap-1.5 shadow-sm cursor-pointer transition-all"
+              className="btn btn-primary btn-sm rounded-lg text-xs font-semibold gap-1.5"
             >
               <FileText className="w-4 h-4" /> Buat Laporan Kegiatan
             </button>
           ) : (
             <div
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 font-semibold text-xs cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-base-200 border border-base-300 text-base-content/40 font-semibold text-xs cursor-not-allowed"
               title="Laporan hanya dapat dibuat setelah tugas berstatus Selesai"
             >
               <Lock className="w-3.5 h-3.5" /> Buat Laporan (Tersedia Setelah Selesai)
@@ -401,60 +392,59 @@ export function TalentReportForm({
   };
 
   return (
-    <div className="space-y-6 animate-fade-in font-sans max-w-3xl">
-      <div className="flex items-center gap-3 border-b border-slate-200 pb-4">
-        <button onClick={onCancel} className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-600 cursor-pointer">
+    <div className="space-y-6 font-sans max-w-3xl">
+      <div className="flex items-center gap-3 border-b border-base-300 pb-4">
+        <button onClick={onCancel} className="btn btn-ghost btn-sm btn-square rounded-lg text-base-content/70">
           <ArrowLeft className="w-5 h-5" />
         </button>
         <div>
-          <h2 className="text-2xl font-black text-[#1A3C5E]">Buat Laporan Penugasan</h2>
-          <p className="text-xs text-slate-500 mt-0.5">Unggah bukti foto kehadiran dan deskripsi kegiatan yang telah selesai dilaksanakan.</p>
+          <h2 className="text-2xl font-bold text-base-content">Buat Laporan Penugasan</h2>
+          <p className="text-xs text-base-content/60 mt-0.5">Unggah bukti foto kehadiran dan deskripsi kegiatan yang telah selesai dilaksanakan.</p>
         </div>
       </div>
 
       {!isCompleted ? (
-        <div className="bg-white rounded-2xl p-8 border border-amber-200 shadow-xs text-center space-y-4">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center">
-            <Lock className="w-7 h-7" />
+        <div className="card bg-base-100 rounded-lg p-8 border border-base-300 text-center space-y-4">
+          <div className="w-12 h-12 mx-auto rounded-lg bg-base-200 border border-base-300 text-warning flex items-center justify-center">
+            <Lock className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-base font-black text-[#1A3C5E]">Halaman Laporan Terkunci</h3>
-            <p className="text-xs text-slate-600 mt-1 max-w-md mx-auto leading-relaxed">
-              Formulir buat laporan hanya dapat diakses apabila tugas sudah berstatus <strong>Selesai</strong>. Status tugas <strong>"{item?.kegiatanNama}"</strong> saat ini adalah <strong>{item?.status}</strong>.
+            <h3 className="text-base font-bold text-base-content">Halaman Laporan Terkunci</h3>
+            <p className="text-xs text-base-content/70 mt-1 max-w-md mx-auto leading-relaxed">
+              Formulir buat laporan hanya dapat diakses apabila tugas sudah berstatus <strong>Selesai</strong>. Status tugas <strong>&ldquo;{item?.kegiatanNama}&rdquo;</strong> saat ini adalah <strong>{item?.status}</strong>.
             </p>
           </div>
           <button
             type="button"
             onClick={onCancel}
-            className="px-5 py-2.5 rounded-xl bg-[#1A3C5E] hover:bg-slate-800 text-white font-bold text-xs cursor-pointer inline-flex items-center gap-1.5"
+            className="btn btn-primary btn-sm rounded-lg text-xs font-semibold gap-1.5 mx-auto"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Detail Penugasan
           </button>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl p-6 md:p-8 border border-slate-200 shadow-xs space-y-6 text-xs">
+        <div className="card bg-base-100 rounded-lg p-6 md:p-8 border border-base-300 space-y-6 text-xs">
           {formError && (
-            <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+            <div className="alert alert-error rounded-lg py-2.5 text-xs">
+              <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{formError}</span>
             </div>
           )}
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="p-4 rounded-lg bg-base-200/60 border border-base-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <span className="text-[10px] text-slate-400 font-bold uppercase block">Kegiatan</span>
-              <strong className="text-slate-800 text-sm block mt-0.5">{item.kegiatanNama}</strong>
-              <span className="text-slate-500">{item.tanggal} &bull; {item.lokasi}</span>
+              <span className="text-[10px] text-base-content/50 font-semibold uppercase block">Kegiatan</span>
+              <strong className="text-base-content text-sm block mt-0.5">{item.kegiatanNama}</strong>
+              <span className="text-base-content/60 font-mono tabular-nums">{item.tanggal} &bull; {item.lokasi}</span>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold self-start sm:self-center">
+            <span className="badge badge-success badge-outline badge-sm font-semibold self-start sm:self-center">
               Status: Selesai
             </span>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Real File Uploader Foto Bukti Kehadiran */}
             <div>
-              <label className="block text-slate-700 font-bold mb-2">Upload Foto Bukti Kehadiran *</label>
-              <label className="block border-2 border-dashed border-slate-300 hover:border-[#1A3C5E] rounded-xl p-6 text-center bg-slate-50 hover:bg-blue-50/30 transition-colors cursor-pointer">
+              <label className="block text-base-content font-semibold mb-2">Upload Foto Bukti Kehadiran *</label>
+              <label className="block border-2 border-dashed border-base-300 hover:border-primary rounded-lg p-6 text-center bg-base-200/40 hover:bg-base-200/70 transition-colors cursor-pointer">
                 <input
                   type="file"
                   accept="image/*"
@@ -466,20 +456,20 @@ export function TalentReportForm({
                     <img
                       src={fotoPreview}
                       alt="Preview bukti kehadiran"
-                      className="max-h-52 mx-auto rounded-xl border border-slate-200 shadow-xs object-contain"
+                      className="max-h-52 mx-auto rounded-lg border border-base-300 object-contain"
                     />
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-mono text-[11px]">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-base-100 border border-base-300 text-success font-mono text-xs">
                       <FileCheck className="w-3.5 h-3.5" /> {fotoFile} {fotoSize && `(${fotoSize})`}
                     </div>
-                    <p className="text-[11px] text-slate-500">Klik kotak ini untuk mengganti foto</p>
+                    <p className="text-[11px] text-base-content/60">Klik kotak ini untuk mengganti foto</p>
                   </div>
                 ) : (
                   <>
-                    <Upload className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-                    <p className="font-bold text-slate-700">Klik untuk memilih foto bukti kehadiran dari perangkat</p>
-                    <p className="text-[11px] text-slate-400 mt-1">Format didukung: JPG, JPEG, PNG, WEBP (Maks. 5MB)</p>
+                    <Upload className="w-8 h-8 text-base-content/40 mx-auto mb-2" />
+                    <p className="font-semibold text-base-content">Klik untuk memilih foto bukti kehadiran dari perangkat</p>
+                    <p className="text-[11px] text-base-content/50 mt-1">Format didukung: JPG, JPEG, PNG, WEBP (Maks. 5MB)</p>
                     {fotoFile && (
-                      <div className="mt-3 inline-flex items-center gap-2 px-3 py-1 rounded bg-blue-50 border border-blue-200 text-[#1A3C5E] font-mono text-[11px]">
+                      <div className="mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-base-100 border border-base-300 text-primary font-mono text-xs">
                         <FileCheck className="w-3.5 h-3.5" /> {fotoFile}
                       </div>
                     )}
@@ -488,31 +478,29 @@ export function TalentReportForm({
               </label>
             </div>
 
-            {/* Textarea Deskripsi Kegiatan */}
             <div>
-              <label className="block text-slate-700 font-bold mb-1">Deskripsi Kegiatan *</label>
+              <label className="block text-base-content font-semibold mb-1.5">Deskripsi Kegiatan *</label>
               <textarea
                 rows={5}
                 required
                 placeholder="Ceritakan jalannya acara penugasan, siapa saja tamu yang disambut, serta evaluasi lapangan..."
                 value={deskripsi}
                 onChange={(e) => setDeskripsi(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1A3C5E] leading-relaxed"
+                className="textarea textarea-bordered w-full rounded-lg text-xs bg-base-100 leading-relaxed"
               />
             </div>
 
-            {/* Tombol Kirim Laporan */}
-            <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+            <div className="flex justify-end gap-2 pt-3 border-t border-base-300">
               <button
                 type="button"
                 onClick={onCancel}
-                className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer"
+                className="btn btn-ghost btn-sm rounded-lg text-xs font-semibold"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                className="px-6 py-2.5 rounded-xl bg-[#1A3C5E] hover:bg-slate-800 text-white font-bold flex items-center gap-1.5 shadow-md cursor-pointer transition-all"
+                className="btn btn-primary btn-sm rounded-lg text-xs font-semibold gap-1.5"
               >
                 <Check className="w-4 h-4" /> Kirim Laporan
               </button>
@@ -536,7 +524,6 @@ export function TalentHistory({ talent, penugasanList }: TalentHistoryProps) {
   const [activeTab, setActiveTab] = useState<'kegiatan' | 'honor'>('kegiatan');
   const [confirmedList, setConfirmedList] = useState<Record<string, boolean>>({});
 
-  // 10 Data Dummy Riwayat Kegiatan
   const riwayatKegiatan = [
     { id: 'rk1', nama: 'Festival Rujak Uleg Surabaya 2026', tanggal: '2026-05-20', lokasi: 'Jl. Kembang Jepun', status: 'Selesai' },
     { id: 'rk2', nama: 'Parade Bunga Surabaya Vaganza 2026', tanggal: '2026-05-31', lokasi: 'Jl. Tunjungan - Balai Pemuda', status: 'Selesai' },
@@ -550,7 +537,6 @@ export function TalentHistory({ talent, penugasanList }: TalentHistoryProps) {
     { id: 'rk10', nama: 'Penyambutan Konjen Jepang & Australia', tanggal: '2026-06-18', lokasi: 'Hotel Bumi Surabaya', status: 'Selesai' },
   ];
 
-  // 10 Data Dummy Riwayat Honor
   const riwayatHonor = [
     { id: 'rh1', kegiatan: 'Festival Rujak Uleg Surabaya 2026', nominal: 350000, tanggal: '2026-05-22', status: 'Lunas' },
     { id: 'rh2', kegiatan: 'Parade Bunga Surabaya Vaganza 2026', nominal: 400000, tanggal: '2026-06-02', status: 'Lunas' },
@@ -575,30 +561,32 @@ export function TalentHistory({ talent, penugasanList }: TalentHistoryProps) {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in font-sans">
-      <div className="border-b border-slate-200 pb-4">
-        <h2 className="text-2xl font-black text-[#1A3C5E]">Riwayat Kegiatan & Honor</h2>
-        <p className="text-xs text-slate-500 mt-0.5">Arsip seluruh penugasan pariwisata yang telah selesai serta rekapitulasi pencairan honor.</p>
+    <div className="space-y-6 font-sans" data-history-for={`${talent.id}-${penugasanList.length}`}>
+      <div className="border-b border-base-300 pb-4">
+        <h2 className="text-2xl font-bold text-base-content">Riwayat Kegiatan &amp; Honor</h2>
+        <p className="text-xs text-base-content/60 mt-1">Arsip seluruh penugasan pariwisata yang telah selesai serta rekapitulasi pencairan honor.</p>
       </div>
 
       {/* Tab Switcher */}
-      <div className="flex border-b border-slate-200">
+      <div role="tablist" className="tabs tabs-border border-b border-base-300">
         <button
+          role="tab"
           onClick={() => setActiveTab('kegiatan')}
-          className={`py-3 px-6 font-bold text-xs border-b-2 cursor-pointer transition-colors flex items-center gap-2 ${
+          className={`tab text-xs font-semibold gap-2 ${
             activeTab === 'kegiatan'
-              ? 'border-[#1A3C5E] text-[#1A3C5E]'
-              : 'border-transparent text-slate-400 hover:text-slate-600'
+              ? 'tab-active text-primary'
+              : 'text-base-content/60 hover:text-base-content'
           }`}
         >
           <Calendar className="w-4 h-4" /> Tab Riwayat Kegiatan (10 Data)
         </button>
         <button
+          role="tab"
           onClick={() => setActiveTab('honor')}
-          className={`py-3 px-6 font-bold text-xs border-b-2 cursor-pointer transition-colors flex items-center gap-2 ${
+          className={`tab text-xs font-semibold gap-2 ${
             activeTab === 'honor'
-              ? 'border-emerald-600 text-emerald-700'
-              : 'border-transparent text-slate-400 hover:text-slate-600'
+              ? 'tab-active text-primary'
+              : 'text-base-content/60 hover:text-base-content'
           }`}
         >
           <DollarSign className="w-4 h-4" /> Tab Riwayat Honor (10 Data)
@@ -607,11 +595,11 @@ export function TalentHistory({ talent, penugasanList }: TalentHistoryProps) {
 
       {/* TAB 1: RIWAYAT KEGIATAN */}
       {activeTab === 'kegiatan' && (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="card bg-base-100 rounded-lg border border-base-300 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+            <table className="table table-sm w-full text-left text-xs">
               <thead>
-                <tr className="bg-slate-50 text-slate-700 font-bold border-b border-slate-200 uppercase tracking-wider text-[11px]">
+                <tr className="bg-base-200 text-base-content/70 font-semibold border-b border-base-300 uppercase tracking-wider text-[11px]">
                   <th className="p-3.5 w-12 text-center">No</th>
                   <th className="p-3.5">Nama Kegiatan</th>
                   <th className="p-3.5">Tanggal</th>
@@ -620,24 +608,24 @@ export function TalentHistory({ talent, penugasanList }: TalentHistoryProps) {
                   <th className="p-3.5 text-center">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-700">
+              <tbody className="divide-y divide-base-300 text-base-content">
                 {riwayatKegiatan.map((rk, idx) => (
-                  <tr key={rk.id} className="hover:bg-blue-50/60 transition-colors cursor-pointer" onClick={() => setSelectedKegiatan(rk)}>
-                    <td className="p-3.5 text-center font-mono text-slate-400 font-semibold">{idx + 1}</td>
-                    <td className="p-3.5 font-bold text-[#1A3C5E]">{rk.nama}</td>
-                    <td className="p-3.5 font-mono text-slate-600 whitespace-nowrap">{rk.tanggal}</td>
-                    <td className="p-3.5 text-slate-600">{rk.lokasi}</td>
+                  <tr key={rk.id} className="hover:bg-base-200/50 transition-colors cursor-pointer" onClick={() => setSelectedKegiatan(rk)}>
+                    <td className="p-3.5 text-center font-mono tabular-nums text-base-content/50 font-semibold">{idx + 1}</td>
+                    <td className="p-3.5 font-semibold text-base-content">{rk.nama}</td>
+                    <td className="p-3.5 font-mono tabular-nums text-base-content/70 whitespace-nowrap">{rk.tanggal}</td>
+                    <td className="p-3.5 text-base-content/70">{rk.lokasi}</td>
                     <td className="p-3.5 text-center">
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 inline-block">
+                      <span className="badge badge-success badge-outline badge-sm font-semibold">
                         {rk.status}
                       </span>
                     </td>
                     <td className="p-3.5 text-center">
                       <button
                         onClick={(e) => { e.stopPropagation(); setSelectedKegiatan(rk); }}
-                        className="px-2.5 py-1 rounded-lg bg-[#1A3C5E]/10 hover:bg-[#1A3C5E] hover:text-white text-[#1A3C5E] font-bold text-[10px] transition-colors cursor-pointer flex items-center gap-1 mx-auto"
+                        className="btn btn-ghost btn-xs text-primary font-semibold gap-1"
                       >
-                        <Eye className="w-3 h-3" /> Detail
+                        <Eye className="w-3.5 h-3.5" /> Detail
                       </button>
                     </td>
                   </tr>
@@ -648,13 +636,13 @@ export function TalentHistory({ talent, penugasanList }: TalentHistoryProps) {
         </div>
       )}
 
-      {/* TAB 2: RIWAYAT HONOR (Ada Tombol "Konfirmasi Terima") */}
+      {/* TAB 2: RIWAYAT HONOR */}
       {activeTab === 'honor' && (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="card bg-base-100 rounded-lg border border-base-300 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+            <table className="table table-sm w-full text-left text-xs">
               <thead>
-                <tr className="bg-slate-50 text-slate-700 font-bold border-b border-slate-200 uppercase tracking-wider text-[11px]">
+                <tr className="bg-base-200 text-base-content/70 font-semibold border-b border-base-300 uppercase tracking-wider text-[11px]">
                   <th className="p-3.5 w-12 text-center">No</th>
                   <th className="p-3.5">Nama Kegiatan</th>
                   <th className="p-3.5">Tanggal Pencairan</th>
@@ -664,39 +652,39 @@ export function TalentHistory({ talent, penugasanList }: TalentHistoryProps) {
                   <th className="p-3.5 text-center">Aksi Konfirmasi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-700">
+              <tbody className="divide-y divide-base-300 text-base-content">
                 {riwayatHonor.map((rh, idx) => {
                   const isConfirmed = confirmedList[rh.id] || false;
                   return (
-                    <tr key={rh.id} className="hover:bg-emerald-50/50 transition-colors cursor-pointer" onClick={() => setSelectedHonor(rh)}>
-                      <td className="p-3.5 text-center font-mono text-slate-400 font-semibold">{idx + 1}</td>
-                      <td className="p-3.5 font-bold text-[#1A3C5E] max-w-xs">{rh.kegiatan}</td>
-                      <td className="p-3.5 font-mono text-slate-600 whitespace-nowrap">{rh.tanggal}</td>
-                      <td className="p-3.5 font-mono font-bold text-emerald-700 text-right">
+                    <tr key={rh.id} className="hover:bg-base-200/50 transition-colors cursor-pointer" onClick={() => setSelectedHonor(rh)}>
+                      <td className="p-3.5 text-center font-mono tabular-nums text-base-content/50 font-semibold">{idx + 1}</td>
+                      <td className="p-3.5 font-semibold text-base-content max-w-xs">{rh.kegiatan}</td>
+                      <td className="p-3.5 font-mono tabular-nums text-base-content/70 whitespace-nowrap">{rh.tanggal}</td>
+                      <td className="p-3.5 font-mono tabular-nums font-semibold text-success text-right">
                         Rp {rh.nominal.toLocaleString('id-ID')}
                       </td>
                       <td className="p-3.5 text-center">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 inline-block">
+                        <span className="badge badge-success badge-outline badge-sm font-semibold">
                           {rh.status}
                         </span>
                       </td>
                       <td className="p-3.5 text-center">
                         <button
                           onClick={(e) => { e.stopPropagation(); setSelectedHonor(rh); }}
-                          className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-700 font-bold text-[10px] border border-emerald-200 transition-colors cursor-pointer flex items-center gap-1 mx-auto"
+                          className="btn btn-ghost btn-xs text-primary font-semibold gap-1"
                         >
-                          <Eye className="w-3 h-3" /> Lihat
+                          <Eye className="w-3.5 h-3.5" /> Lihat
                         </button>
                       </td>
                       <td className="p-3.5 text-center">
                         {isConfirmed ? (
-                          <span className="text-emerald-700 font-bold text-[11px] flex items-center justify-center gap-1">
+                          <span className="text-success font-semibold text-xs inline-flex items-center justify-center gap-1">
                             <CheckCircle2 className="w-3.5 h-3.5" /> Diterima
                           </span>
                         ) : (
                           <button
                             onClick={(e) => { e.stopPropagation(); handleConfirm(rh.id, rh.kegiatan); }}
-                            className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] shadow-xs cursor-pointer transition-colors"
+                            className="btn btn-success btn-xs rounded-lg font-semibold"
                           >
                             Konfirmasi Terima
                           </button>
@@ -713,41 +701,41 @@ export function TalentHistory({ talent, penugasanList }: TalentHistoryProps) {
 
       {/* POPUP DETAIL KEGIATAN */}
       {selectedKegiatan && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center z-50 p-4" onClick={() => setSelectedKegiatan(null)}>
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200 space-y-4 animate-in fade-in zoom-in-95 duration-150" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-start justify-between">
+        <div className="modal modal-open bg-black/50" onClick={() => setSelectedKegiatan(null)}>
+          <div className="modal-box max-w-md w-full p-6 rounded-lg border border-base-300 bg-base-100 space-y-4" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between border-b border-base-300 pb-3">
               <div>
-                <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider block">Detail Kegiatan</span>
-                <h3 className="text-base font-black text-[#1A3C5E] mt-0.5">{selectedKegiatan.nama}</h3>
+                <span className="text-[10px] font-semibold text-primary uppercase tracking-wider block">Detail Kegiatan</span>
+                <h3 className="text-base font-bold text-base-content mt-0.5">{selectedKegiatan.nama}</h3>
               </div>
-              <button onClick={() => setSelectedKegiatan(null)} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">
+              <button onClick={() => setSelectedKegiatan(null)} className="btn btn-ghost btn-xs btn-square rounded-lg text-base-content/60">
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="space-y-3 text-xs">
               <div className="grid grid-cols-2 gap-3">
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase block mb-0.5">Tanggal</span>
-                  <span className="font-mono font-semibold text-slate-700">{selectedKegiatan.tanggal}</span>
+                <div className="p-3 rounded-lg bg-base-200/60 border border-base-300">
+                  <span className="text-[10px] text-base-content/50 font-semibold uppercase block mb-0.5">Tanggal</span>
+                  <span className="font-mono tabular-nums font-semibold text-base-content">{selectedKegiatan.tanggal}</span>
                 </div>
-                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase block mb-0.5">Status</span>
-                  <span className="font-bold text-emerald-700">{selectedKegiatan.status}</span>
+                <div className="p-3 rounded-lg bg-base-200/60 border border-base-300">
+                  <span className="text-[10px] text-base-content/50 font-semibold uppercase block mb-0.5">Status</span>
+                  <span className="font-semibold text-success">{selectedKegiatan.status}</span>
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <span className="text-[10px] text-slate-400 font-bold uppercase block mb-0.5">Lokasi</span>
-                <span className="font-semibold text-slate-700 flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-slate-400" /> {selectedKegiatan.lokasi}
+              <div className="p-3 rounded-lg bg-base-200/60 border border-base-300">
+                <span className="text-[10px] text-base-content/50 font-semibold uppercase block mb-0.5">Lokasi</span>
+                <span className="font-semibold text-base-content flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-base-content/50" /> {selectedKegiatan.lokasi}
                 </span>
               </div>
-              <div className="p-3 rounded-xl bg-blue-50 border border-blue-200">
-                <span className="text-[10px] text-[#1A3C5E] font-bold uppercase block mb-0.5">Catatan</span>
-                <span className="text-slate-600">Kegiatan resmi paguyuban yang telah diselesaikan dengan baik. Laporan telah divalidasi Sie SDM.</span>
+              <div className="p-3 rounded-lg bg-base-200/60 border border-base-300">
+                <span className="text-[10px] text-primary font-semibold uppercase block mb-0.5">Catatan</span>
+                <span className="text-base-content/75">Kegiatan resmi paguyuban yang telah diselesaikan dengan baik. Laporan telah divalidasi Sie SDM.</span>
               </div>
             </div>
-            <div className="pt-2 border-t border-slate-100 flex justify-end">
-              <button onClick={() => setSelectedKegiatan(null)} className="px-4 py-2 rounded-xl bg-[#1A3C5E] text-white font-bold text-xs cursor-pointer hover:bg-slate-800 transition-colors">Tutup</button>
+            <div className="pt-3 border-t border-base-300 flex justify-end">
+              <button onClick={() => setSelectedKegiatan(null)} className="btn btn-primary btn-sm rounded-lg text-xs font-semibold">Tutup</button>
             </div>
           </div>
         </div>
@@ -755,46 +743,46 @@ export function TalentHistory({ talent, penugasanList }: TalentHistoryProps) {
 
       {/* POPUP DETAIL HONOR */}
       {selectedHonor && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center z-50 p-4" onClick={() => setSelectedHonor(null)}>
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200 space-y-4 animate-in fade-in zoom-in-95 duration-150" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-start justify-between">
+        <div className="modal modal-open bg-black/50" onClick={() => setSelectedHonor(null)}>
+          <div className="modal-box max-w-md w-full p-6 rounded-lg border border-base-300 bg-base-100 space-y-4" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between border-b border-base-300 pb-3">
               <div>
-                <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider block">Detail Honor</span>
-                <h3 className="text-base font-black text-[#1A3C5E] mt-0.5">{selectedHonor.kegiatan}</h3>
+                <span className="text-[10px] font-semibold text-success uppercase tracking-wider block">Detail Honor</span>
+                <h3 className="text-base font-bold text-base-content mt-0.5">{selectedHonor.kegiatan}</h3>
               </div>
-              <button onClick={() => setSelectedHonor(null)} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">
+              <button onClick={() => setSelectedHonor(null)} className="btn btn-ghost btn-xs btn-square rounded-lg text-base-content/60">
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="space-y-3 text-xs">
-              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center gap-3">
-                <DollarSign className="w-8 h-8 text-emerald-600 shrink-0" />
+              <div className="p-4 rounded-lg bg-base-200/60 border border-base-300 flex items-center gap-3">
+                <DollarSign className="w-7 h-7 text-success shrink-0" />
                 <div>
-                  <span className="text-[10px] text-emerald-600 font-bold uppercase block">Nominal Honor Diterima</span>
-                  <span className="text-2xl font-black text-emerald-700 font-mono">Rp {selectedHonor.nominal.toLocaleString('id-ID')}</span>
+                  <span className="text-[10px] text-base-content/60 font-semibold uppercase block">Nominal Honor Diterima</span>
+                  <span className="text-2xl font-bold text-success font-mono tabular-nums">Rp {selectedHonor.nominal.toLocaleString('id-ID')}</span>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase block mb-0.5">Tanggal Pencairan</span>
-                  <span className="font-mono font-semibold text-slate-700">{selectedHonor.tanggal}</span>
+                <div className="p-3 rounded-lg bg-base-200/60 border border-base-300">
+                  <span className="text-[10px] text-base-content/50 font-semibold uppercase block mb-0.5">Tanggal Pencairan</span>
+                  <span className="font-mono tabular-nums font-semibold text-base-content">{selectedHonor.tanggal}</span>
                 </div>
-                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase block mb-0.5">Status Pembayaran</span>
-                  <span className="font-bold text-emerald-700">{selectedHonor.status}</span>
+                <div className="p-3 rounded-lg bg-base-200/60 border border-base-300">
+                  <span className="text-[10px] text-base-content/50 font-semibold uppercase block mb-0.5">Status Pembayaran</span>
+                  <span className="font-semibold text-success">{selectedHonor.status}</span>
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-blue-50 border border-blue-200">
-                <span className="text-[10px] text-[#1A3C5E] font-bold uppercase block mb-0.5">Keterangan</span>
-                <span className="text-slate-600">Honor telah dicairkan oleh Bendahara Paguyuban dan ditransfer ke rekening talent. Harap konfirmasi penerimaan.</span>
+              <div className="p-3 rounded-lg bg-base-200/60 border border-base-300">
+                <span className="text-[10px] text-primary font-semibold uppercase block mb-0.5">Keterangan</span>
+                <span className="text-base-content/75">Honor telah dicairkan oleh Bendahara Paguyuban dan ditransfer ke rekening talent. Harap konfirmasi penerimaan.</span>
               </div>
             </div>
-            <div className="pt-2 border-t border-slate-100 flex justify-end gap-2">
-              <button onClick={() => setSelectedHonor(null)} className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer transition-colors">Tutup</button>
+            <div className="pt-3 border-t border-base-300 flex justify-end gap-2">
+              <button onClick={() => setSelectedHonor(null)} className="btn btn-ghost btn-sm rounded-lg text-xs font-semibold">Tutup</button>
               {!confirmedList[selectedHonor.id] && (
                 <button
                   onClick={() => { handleConfirm(selectedHonor.id, selectedHonor.kegiatan); setSelectedHonor(null); }}
-                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer transition-colors"
+                  className="btn btn-success btn-sm rounded-lg text-xs font-semibold"
                 >
                   Konfirmasi Terima Honor
                 </button>
@@ -806,12 +794,12 @@ export function TalentHistory({ talent, penugasanList }: TalentHistoryProps) {
 
       {/* Toast Notification Konfirmasi Honor */}
       {toastMsg && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#1A3C5E] text-white px-4 py-3 rounded-xl shadow-2xl border border-emerald-400 flex items-center gap-2.5 text-xs animate-in fade-in slide-in-from-bottom-2 duration-200">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 alert alert-success rounded-lg shadow-sm py-2.5 px-4 text-xs flex items-center gap-2.5 w-auto max-w-lg">
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span className="font-semibold">{toastMsg}</span>
           <button 
             onClick={() => setToastMsg(null)}
-            className="text-slate-300 hover:text-white p-0.5 rounded cursor-pointer ml-1"
+            className="btn btn-ghost btn-xs btn-square"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -951,164 +939,161 @@ export function TalentRatingAndProfile({ talent, onUpdateProfile }: TalentRating
   };
 
   return (
-    <div className="space-y-6 animate-fade-in font-sans max-w-4xl">
-      <div className="border-b border-slate-200 pb-4">
-        <h2 className="text-2xl font-black text-[#1A3C5E]">Profil, Rating &amp; Portofolio</h2>
-        <p className="text-xs text-slate-500 mt-0.5">
+    <div className="space-y-6 font-sans max-w-4xl">
+      <div className="border-b border-base-300 pb-4">
+        <h2 className="text-2xl font-bold text-base-content">Profil, Rating &amp; Portofolio</h2>
+        <p className="text-xs text-base-content/60 mt-1">
           Perbarui biodata talent, kelola status ketersediaan, pantau rating performa, dan unggah file portofolio (foto/video/sertifikat).
         </p>
       </div>
 
       {saveMessage && (
-        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
-          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+        <div className="alert alert-success rounded-lg text-xs font-semibold py-3">
+          <CheckCircle2 className="w-5 h-5 shrink-0" />
           <span>{saveMessage}</span>
         </div>
       )}
 
       {/* Skor Rating & Toggle Status */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-gradient-to-br from-[#1A3C5E] to-[#244E7A] text-white rounded-2xl p-6 shadow-md flex flex-col justify-between">
+        <div className="card bg-base-100 border border-base-300 rounded-lg p-6 flex flex-col justify-between">
           <div className="space-y-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300 block">Skor Rating Performa</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-base-content/60 block">Skor Rating Performa</span>
             <div className="flex items-baseline gap-2">
-              <span className="text-5xl font-black font-mono tracking-tight">{talent.rating || 4.95}</span>
-              <span className="text-slate-300 text-sm">/ 5.0</span>
+              <span className="text-4xl font-bold font-mono tabular-nums tracking-tight text-base-content">{talent.rating || 4.95}</span>
+              <span className="text-base-content/50 text-sm font-mono">/ 5.0</span>
             </div>
-            <div className="flex items-center gap-1 text-amber-400 py-1">
+            <div className="flex items-center gap-1 py-1">
               {[1, 2, 3, 4, 5].map((star) => (
-                <Star key={star} className="w-5 h-5 fill-amber-400 text-amber-400" />
+                <Star key={star} className="w-4 h-4 fill-warning text-warning" />
               ))}
             </div>
           </div>
-          <span className="mt-4 px-2.5 py-1 rounded bg-amber-400 text-slate-900 font-bold text-xs inline-block self-start">
+          <span className="mt-4 badge badge-outline badge-sm font-semibold self-start">
             Grade: Duta Teladan Utama
           </span>
         </div>
 
-        <div className="md:col-span-2 bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex flex-col justify-between">
+        <div className="md:col-span-2 card bg-base-100 rounded-lg p-6 border border-base-300 flex flex-col justify-between">
           <div>
-            <h3 className="font-bold text-sm text-[#1A3C5E] mb-1">Status Keaktifan Bertugas</h3>
-            <p className="text-xs text-slate-500 leading-relaxed">
+            <h3 className="font-semibold text-sm text-base-content mb-1">Status Keaktifan Bertugas</h3>
+            <p className="text-xs text-base-content/60 leading-relaxed">
               Atur ketersediaan jadwal Anda. Bila nonaktif (cuti/kuliah), Sie SDM tidak akan mem-plotting jadwal tugas baru untuk Anda.
             </p>
           </div>
 
-          <div className="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+          <div className="mt-4 p-4 rounded-lg bg-base-200/60 border border-base-300 flex items-center justify-between gap-4">
             <div>
-              <span className="text-xs font-bold text-slate-800 block">Ketersediaan Saat Ini:</span>
-              <span className={`text-sm font-bold ${isActive ? 'text-emerald-700' : 'text-slate-400'}`}>
+              <span className="text-xs font-semibold text-base-content block">Ketersediaan Saat Ini:</span>
+              <span className={`text-sm font-semibold ${isActive ? 'text-success' : 'text-base-content/50'}`}>
                 {isActive ? 'Aktif (Siap Menerima Mandat)' : 'Nonaktif (Cuti Penugasan)'}
               </span>
             </div>
 
-            <button
-              type="button"
+            <input
+              type="checkbox"
               role="switch"
               aria-checked={isActive}
-              onClick={handleToggle}
-              className={`w-14 h-7 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-200 ease-in-out ${
-                isActive ? 'bg-emerald-600 justify-end' : 'bg-slate-300 justify-start'
-              }`}
-            >
-              <div className="bg-white w-5 h-5 rounded-full shadow-md transform transition-transform" />
-            </button>
+              checked={isActive}
+              onChange={handleToggle}
+              className="toggle toggle-success"
+            />
           </div>
         </div>
       </div>
 
       {/* Form Edit Profil Talent */}
-      <form onSubmit={handleSaveProfile} className="bg-white rounded-2xl p-6 md:p-8 border border-slate-200 shadow-xs space-y-4 text-xs">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 className="font-bold text-base text-[#1A3C5E] flex items-center gap-2">
-            <UserIcon className="w-4 h-4 text-amber-500" /> Edit Profil Talent
+      <form onSubmit={handleSaveProfile} className="card bg-base-100 rounded-lg p-6 md:p-8 border border-base-300 space-y-4 text-xs">
+        <div className="flex items-center justify-between border-b border-base-300 pb-3">
+          <h3 className="font-semibold text-base text-base-content flex items-center gap-2">
+            <UserIcon className="w-4 h-4 text-primary" /> Edit Profil Talent
           </h3>
-          <span className="text-[11px] font-mono text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
+          <span className="badge badge-outline badge-sm font-mono">
             {talent.angkatan || 'Cak Ning 2024'}
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-slate-700 font-bold mb-1">Nama Lengkap *</label>
+            <label className="block text-base-content font-semibold mb-1.5">Nama Lengkap *</label>
             <input
               type="text"
               required
               value={nama}
               onChange={(e) => setNama(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1A3C5E]"
+              className="input input-bordered w-full rounded-lg text-xs bg-base-100"
             />
           </div>
           <div>
-            <label className="block text-slate-700 font-bold mb-1">Spesialisasi / Keahlian</label>
+            <label className="block text-base-content font-semibold mb-1.5">Spesialisasi / Keahlian</label>
             <input
               type="text"
               value={spesialisasi}
               onChange={(e) => setSpesialisasi(e.target.value)}
               placeholder="Contoh: MC Bilingual & Protokoler VIP"
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1A3C5E]"
+              className="input input-bordered w-full rounded-lg text-xs bg-base-100"
             />
           </div>
           <div>
-            <label className="block text-slate-700 font-bold mb-1">Email *</label>
+            <label className="block text-base-content font-semibold mb-1.5">Email *</label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1A3C5E]"
+              className="input input-bordered w-full rounded-lg text-xs bg-base-100"
             />
           </div>
           <div>
-            <label className="block text-slate-700 font-bold mb-1">No. Telepon / WhatsApp *</label>
+            <label className="block text-base-content font-semibold mb-1.5">No. Telepon / WhatsApp *</label>
             <input
               type="text"
               required
               value={telepon}
               onChange={(e) => setTelepon(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-mono focus:outline-none focus:border-[#1A3C5E]"
+              className="input input-bordered w-full rounded-lg text-xs font-mono bg-base-100"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-slate-700 font-bold mb-1">Bio Singkat &amp; Pengalaman</label>
+          <label className="block text-base-content font-semibold mb-1.5">Bio Singkat &amp; Pengalaman</label>
           <textarea
             rows={3}
             value={bio}
             onChange={(e) => setBio(e.target.value)}
             placeholder="Ceritakan latar belakang pendidikan, prestasi, dan pengalaman duta wisata Anda..."
-            className="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-[#1A3C5E] leading-relaxed"
+            className="textarea textarea-bordered w-full rounded-lg text-xs bg-base-100 leading-relaxed"
           />
         </div>
 
         <div className="flex justify-end pt-2">
           <button
             type="submit"
-            className="px-5 py-2.5 rounded-xl bg-[#1A3C5E] hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
+            className="btn btn-primary btn-sm rounded-lg text-xs font-semibold gap-1.5"
           >
-            <Save className="w-4 h-4 text-amber-400" /> Simpan Perubahan Profil
+            <Save className="w-4 h-4" /> Simpan Perubahan Profil
           </button>
         </div>
       </form>
 
       {/* Kotak Upload Portofolio (Foto / Video / Sertifikat) */}
-      <div className="bg-white rounded-2xl p-6 md:p-8 border border-slate-200 shadow-xs space-y-5 text-xs">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+      <div className="card bg-base-100 rounded-lg p-6 md:p-8 border border-base-300 space-y-5 text-xs">
+        <div className="flex items-center justify-between border-b border-base-300 pb-3">
           <div>
-            <h3 className="font-bold text-base text-[#1A3C5E]">
+            <h3 className="font-semibold text-base text-base-content">
               Portofolio Digital (Foto / Video / Sertifikat)
             </h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">
+            <p className="text-[11px] text-base-content/60 mt-0.5">
               Unggah file portofolio langsung dari perangkat Anda (dapat memilih lebih dari 1 berkas sekaligus).
             </p>
           </div>
-          <span className="text-[11px] font-mono text-slate-500">
+          <span className="text-xs font-mono tabular-nums text-base-content/60">
             <strong>{portfolioFiles.length}</strong> Berkas
           </span>
         </div>
 
-        <label className="block border-2 border-dashed border-slate-300 hover:border-[#1A3C5E] rounded-2xl p-7 text-center bg-slate-50/70 hover:bg-blue-50/30 transition-colors cursor-pointer space-y-2">
+        <label className="block border-2 border-dashed border-base-300 hover:border-primary rounded-lg p-7 text-center bg-base-200/40 hover:bg-base-200/70 transition-colors cursor-pointer space-y-2">
           <input
             type="file"
             accept="image/*,video/*,.pdf,.doc,.docx"
@@ -1116,9 +1101,9 @@ export function TalentRatingAndProfile({ talent, onUpdateProfile }: TalentRating
             onChange={handlePortfolioUpload}
             className="hidden"
           />
-          <Upload className="w-9 h-9 text-[#1A3C5E]/60 mx-auto" />
-          <p className="font-bold text-slate-800 text-sm">Klik di sini untuk memilih file portofolio</p>
-          <p className="text-[11px] text-slate-500">
+          <Upload className="w-8 h-8 text-base-content/40 mx-auto" />
+          <p className="font-semibold text-base-content text-sm">Klik di sini untuk memilih file portofolio</p>
+          <p className="text-[11px] text-base-content/60">
             Mendukung Foto (JPG, PNG), Video (MP4, MOV), dan Sertifikat / CV (PDF, DOCX)
           </p>
         </label>
@@ -1129,39 +1114,31 @@ export function TalentRatingAndProfile({ talent, onUpdateProfile }: TalentRating
             {portfolioFiles.map((file) => (
               <div
                 key={file.id}
-                className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white transition-colors"
+                className="flex items-center justify-between gap-3 p-3 rounded-lg border border-base-300 bg-base-200/40 hover:bg-base-100 transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   {file.url ? (
                     <img
                       src={file.url}
                       alt={file.nama}
-                      className="w-11 h-11 rounded-lg object-cover border border-slate-200 shrink-0"
+                      className="w-10 h-10 rounded-lg object-cover border border-base-300 shrink-0"
                     />
                   ) : (
-                    <div
-                      className={`w-11 h-11 rounded-lg flex items-center justify-center shrink-0 border ${
-                        file.tipe === 'Video'
-                          ? 'bg-purple-50 text-purple-700 border-purple-200'
-                          : file.tipe === 'Foto'
-                          ? 'bg-sky-50 text-sky-700 border-sky-200'
-                          : 'bg-amber-50 text-amber-700 border-amber-200'
-                      }`}
-                    >
+                    <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 border border-base-300 bg-base-200 text-primary">
                       {file.tipe === 'Video' ? (
-                        <Video className="w-5 h-5" />
+                        <Video className="w-4 h-4" />
                       ) : file.tipe === 'Foto' ? (
-                        <ImageIcon className="w-5 h-5" />
+                        <ImageIcon className="w-4 h-4" />
                       ) : (
-                        <FileCheck className="w-5 h-5" />
+                        <FileCheck className="w-4 h-4" />
                       )}
                     </div>
                   )}
                   <div className="min-w-0">
-                    <p className="font-bold text-[#1A3C5E] truncate text-xs" title={file.nama}>
+                    <p className="font-semibold text-base-content truncate text-xs" title={file.nama}>
                       {file.nama}
                     </p>
-                    <p className="text-[10px] text-slate-500 font-mono">
+                    <p className="text-[11px] text-base-content/60 font-mono tabular-nums">
                       {file.tipe} &bull; {file.ukuran} &bull; {file.tanggal}
                     </p>
                   </div>
@@ -1169,7 +1146,7 @@ export function TalentRatingAndProfile({ talent, onUpdateProfile }: TalentRating
                 <button
                   type="button"
                   onClick={() => handleRemovePortfolio(file.id)}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer transition-colors shrink-0"
+                  className="btn btn-ghost btn-xs btn-square text-base-content/50 hover:text-error shrink-0"
                   title="Hapus berkas portofolio"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -1178,7 +1155,7 @@ export function TalentRatingAndProfile({ talent, onUpdateProfile }: TalentRating
             ))}
           </div>
         ) : (
-          <p className="text-center text-slate-400 italic py-4">
+          <p className="text-center text-base-content/50 italic py-4">
             Belum ada file portofolio yang diunggah.
           </p>
         )}
